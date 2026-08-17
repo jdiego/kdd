@@ -1,0 +1,52 @@
+# KDD — Knowledge-Driven Development
+
+Two Claude Code skills for one idea: **the repository holds the durable knowledge; the tracker
+holds only coordination.** A spec is the truth. An issue is a pointer to the truth plus the small
+amount of context needed to act. When those two roles blur, both rot — the issue goes stale because
+nobody updates a copy, and the spec goes stale because the real decisions ended up in issue
+comments.
+
+| Skill | From | To |
+|---|---|---|
+| `kdd:spec-authoring` | an idea settled in a meeting, an RFC, a decision buried in a thread, a feature nobody documented | one approved spec, and it stops there |
+| `kdd:spec-delivery` | an approved spec | a stable `SPEC-NNNN` id, a conflict check against the catalog, a GitHub tracking + child issue graph, durable docs, and the PR body |
+
+They are separate because there are two human gates — approving knowledge, and approving a delivery
+boundary — and a cut belongs where the process already serializes through a durable artifact and a
+person. Authoring never allocates an id, touches the index, or opens an issue. Delivery never
+writes the spec.
+
+## What it does not do
+
+Exploring *what* to build. Writing the implementation plan. Test-driven development, worktrees,
+code review, or opening the PR. Those are technique and project practice; KDD owns the artifacts of
+knowledge and the boundaries between them, not how the work gets done. `references/sources/` holds
+an optional adapter for projects that pair this with another skill suite.
+
+## Install
+
+```
+/plugin marketplace add <owner>/kdd
+/plugin install kdd@kdd
+```
+
+## The parts that carry the weight
+
+- **`scripts/spec_index.py`** — id allocation, the generated index, and candidate selection for
+  reconciliation. `check` is safe to gate a build on: duplicate ids, missing metadata, one-way
+  `Related` links, component paths that resolve to nothing.
+- **The compression test** — budgets for tracking issues, child issues and PR bodies, plus the
+  two-sided question that matters: could someone who never saw the conversation start from this
+  issue alone, and does any sentence duplicate reasoning that belongs in the spec?
+- **`references/changing-this-skill.md`** — four questions that gate what gets added, and the only
+  rule that takes anything out. Skills grow monotonically unless something stops them.
+
+## Evidence
+
+Measured with `claude plugin eval` fixtures whose ground truth comes from the text of the specs and
+the code, not from the behavior expected of the agent. Cases where the correct answer is *proceed*
+exist deliberately: without them, a skill that always stops scores perfectly.
+
+## License
+
+MIT

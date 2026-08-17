@@ -1,0 +1,358 @@
+# The issue graph
+
+One tracking issue per delivery effort; child issues under it derived from the implementation
+plan. Everything here assumes the tracker was resolved in Step 0 and may be a different
+repository from the code.
+
+- [Is one tracking issue enough?](#is-one-tracking-issue-enough)
+- [Labels](#labels)
+- [Titles](#titles)
+- [Tracking issue](#tracking-issue)
+- [Child issues](#child-issues)
+- [Creating them](#creating-them)
+- [Updating an existing graph](#updating-an-existing-graph)
+
+## Is one tracking issue enough?
+
+The test is **independently deliverable outcomes** — not size, not repository count, not how many
+children there are.
+
+Ask: *if this half shipped and the other half never did, would anything of value have been
+delivered?* If the answer is yes for both halves, they are two efforts. If it is no, it is one
+effort with ordered children — and splitting it produces two tracking issues that are each
+meaningless alone, plus a boundary somebody has to re-explain every time they read them.
+
+The cases most often split wrongly:
+
+| Situation | Verdict |
+|---|---|
+| A backend contract plus the frontend that consumes it | **One.** Nothing is delivered until both land. Order the children, state the dependency |
+| Work spans several repos or submodules | **One,** if it is one outcome. Repository boundaries are not delivery boundaries |
+| Many children — 10, 15 | **One,** unless there are genuinely two outcomes. Size is a smell worth investigating, never the reason by itself |
+| A migration that ships and is useful, then a feature built on it later | **Two.** The migration has standalone value and its own definition of done |
+| Two features that happen to touch the same module | **Two.** Shared code is not a shared outcome |
+
+When you genuinely do split, name the outcome each tracking issue delivers and the order they run
+in.
+
+## Labels
+
+Four labels, deliberately few. They answer "what kind of thing is this?" and nothing else —
+the repo's existing taxonomy already handles domain, priority, and cycle, and KDD should not
+compete with it.
+
+| Label | Meaning |
+|---|---|
+| `kdd:tracking` | The anchor for a delivery effort. Holds the boundary and the child checklist |
+| `kdd:delivery` | A child issue. One executable slice of the effort |
+| `kdd:follow-up` | Known work, deliberately deferred. Actionable as written |
+| `kdd:decision-needed` | Blocked on human judgment. Not actionable until answered |
+
+**Ask before creating them the first time.** The tracker is usually a shared team resource,
+often with thousands of issues and a label vocabulary other people depend on. Four new labels
+appearing there unannounced is someone else's confusing Monday. Say what you want to create and
+why, and get a yes.
+
+Once they exist, record **that fact** in the repo's `CLAUDE.md` — "the four `kdd:*` labels exist
+in `<tracker>`" — so later runs stop re-asking about labels that are already there. Write it as a
+fact, not as a standing permission: a line like "no need to ask before creating `kdd:*` labels"
+reads as authorization to mint *new* ones, which is the thing the gate exists to prevent.
+
+Once approved, create them idempotently. `gh label create` fails if the label exists, which is
+harmless here.
+
+**Write the four calls out literally — do not refactor them into a loop over a delimited
+string.** The label names contain a colon, so the obvious compression
+(`for l in "kdd:tracking:0E8A16:desc"; do IFS=: read -r name color desc; ...`) splits in the
+wrong place and silently produces a label named `kdd` with `tracking` as its colour. This has
+actually happened. Four near-identical lines are the cheaper mistake:
+
+```bash
+TRACKER=<owner>/<tracker>
+gh label create "kdd:tracking"        -R "$TRACKER" -c "0E8A16" -d "KDD: anchor for a delivery effort" 2>/dev/null || true
+gh label create "kdd:delivery"        -R "$TRACKER" -c "1D76DB" -d "KDD: executable slice of an effort" 2>/dev/null || true
+gh label create "kdd:follow-up"       -R "$TRACKER" -c "FBCA04" -d "KDD: deliberately deferred work" 2>/dev/null || true
+gh label create "kdd:decision-needed" -R "$TRACKER" -c "D93F0B" -d "KDD: blocked on a human decision" 2>/dev/null || true
+```
+
+Apply the tracker's own labels **in addition** — domain, platform, priority, release. KDD labels
+describe the shape of the work; the house labels describe its subject. Both are useful and they do
+not overlap.
+
+## Titles
+
+Match the tracker's existing convention — count the prefixes on recent issues rather than
+guessing. Child issues should look like their neighbors, because that is what makes them
+scannable in a list of a thousand.
+
+```bash
+gh issue list -R "$TRACKER" -L 100 --json title --jq '.[].title' | grep -oE '^\[[^]]+\]' | sort | uniq -c | sort -rn
+```
+
+- **Child:** the house task prefix, if one exists.
+- **Tracking:** the house epic/tracking prefix if one exists; otherwise coin one and say you did.
+
+Titles carry the spec id only when it aids scanning; the body always carries it. A title is a
+label in a list, not a citation.
+
+## Tracking issue
+
+The durable operational anchor. It should still make sense to someone opening it in six months
+who was not in the room.
+
+**Write the body in the repository's language** — the headings below are structure, not wording.
+Translate them to match the tracker's existing issues.
+
+```markdown
+**Spec:** [SPEC-0042 — Soft shutdown](<link to the spec file>)
+
+## Goal
+
+<One or two sentences: what changes in the system's behavior. Not why — that is in the spec.>
+
+## Delivery boundary
+
+**In:** <what this effort covers>
+**Out:** <what it explicitly does not cover, and where that went — another tracking, a follow-up>
+
+## Work
+
+- [ ] #313 — <child title>
+- [ ] #314 — <child title> _(depends on #313)_
+
+## Operations
+
+<Only when it exists: link to docs/plans/ for migration, rollout, cutover, rollback.
+Omit the whole section when there is none — an empty section trains readers to skip sections.>
+
+## Done when
+
+<How to know the whole effort landed — the acceptance criterion for the set,
+not the sum of the children's criteria.>
+```
+
+The **boundary** section carries the most weight and is the part most often skipped. "What this
+does not cover, and where it went instead" is what stops scope creep from being invisible —
+without it, deferred work looks identical to forgotten work.
+
+**A contested surface goes in Out.** When reconciliation filed a `kdd:decision-needed` and the
+delivery proceeded anyway — allowed only under "A conflict blocks what it governs" in
+`references/spec-catalog.md` — the boundary is where that has to show: name the surface, put it in **Out**, link the decision
+issue. The matching half is the child that touches it saying not to settle it there. A graph that
+proceeds past an open decision carrying neither mark reads as settled, and the decision then gets
+made in a diff by whoever implements first.
+
+**Ordering lives in the checklist.** When one child cannot start until another lands — a frontend
+child consuming a backend contract, a data backfill preceding the code that reads it — mark it
+`_(depends on #NNN)_` and list children in execution order. This is what keeps a dependency from
+becoming a reason to split: two tracking issues cannot express "do this one first" any better
+than an ordered checklist can, and they lose the shared boundary in exchange. If a child depends
+on something outside this effort entirely, that is a genuine boundary — say so in **Out**.
+
+## Child issues
+
+Derived from the implementation plan's tasks, one per independently verifiable deliverable. If
+the plan's task granularity is finer than that (write test / run test / implement / commit),
+group the cycle into one child — a child issue is a reviewable unit of work, not a step.
+
+````markdown
+**Tracking:** #312 · **Spec:** [SPEC-0042 §3.2](<link to the section>)
+**Plan:** [tasks 4–5](<link to task 4>) — stop at the end of task 5; task 6 is #314.
+
+## What to do
+
+<Imperative, concrete. The files or modules affected. Not the design reasoning.>
+
+## Done when
+
+- [ ] <observable criterion>
+- [ ] <observable criterion>
+
+## Verification
+
+```bash
+<the exact command that proves it>
+```
+
+**If the spec does not cover something this task needs:** stop here, comment with the question and
+the spec section it belongs to, tag <who decides>, and label `kdd:decision-needed`. Do not settle it
+in the implementation.
+````
+
+**A child issue needs a stop rule for ambiguity as well as for scope, and it belongs in the body.**
+The person who discovers that the spec does not settle something is, by construction, not reading
+this skill: they are mid-task, holding one artifact, and the cheapest move available to them is to
+decide it themselves and keep going. That decision then exists only as a diff — where no reviewer
+will recognize it as a decision, because it does not look like one.
+
+So the instruction has to travel inside the one document they are certainly holding. One line,
+deliberately: it spends budget on every child issue, and a four-line standing section would be
+skimmed by the second issue anyone opened.
+
+**Route the question to the issue, not to whoever wrote the spec.** The answer belongs to whoever
+approved the spec, and the drafting session is not that person — days later it is often a resumed
+shell with the same title and none of the memory, reconstructing intent it no longer has. Once the
+question is answered, the spec is amended through [mode 1b](../SKILL.md#1b-when-a-cataloged-spec-changes),
+which runs the approval gate. An implementer writing the answer into an approved artifact on the way
+past is the same authority leap `kdd:decision-needed` exists to prevent, performed one step earlier.
+
+**Name who answers, or the label lies.** Everywhere else `kdd:decision-needed` means a real decision
+issue — options, tradeoffs, a named decider (`references/durable-docs.md`). This path produces
+something lighter: a question on a delivery child. Without a person tagged it is a question
+addressed to nobody, filed under a label people filter on precisely because they expect answerable
+decisions there. Tag the decider in the comment. And when the question turns out to have options
+worth weighing rather than one answer someone can simply give, promote it — file the real decision
+issue and link it from the child.
+
+**The verification command has to run on someone else's machine.** Before writing it, check the
+three ways it silently will not:
+
+| Smell | Check |
+|---|---|
+| absolute path under a home directory | does the command contain `/Users/`, `/home/`, `C:\Users\`? |
+| a file the repository does not track | `git check-ignore -v <path>` — an ignored helper script is a personal convenience, not a shared instruction |
+| state you set up earlier in this session | would the command work in a fresh clone, or does it assume a container, an export, a venv you happened to activate? |
+
+Cite the project's own documented way to run its checks. When local setup genuinely is required,
+write the setup as portable steps — the variables to export, the service to have up — instead of
+sourcing your copy of it. The knowledge in a personal script is usually real and worth keeping;
+what is not portable is the path to it.
+
+This failure is invisible at authoring time and expensive later: it surfaces when someone else
+picks the issue up and tries to prove their work, which is the worst possible moment to discover
+that the proof was never runnable. An issue whose verification only works for its author is not
+standalone — it just looks standalone.
+
+Deep-link the spec **section**, not just the file. Sending someone to a 15-page document and
+letting them hunt is the over-compression failure in disguise.
+
+**And the link has to resolve on the day the issue is created.** The usual shape of this work is a
+branch where the spec exists and an integration branch where it does not yet — so a URL under
+`blob/<integration>/docs/specs/...` returns 404 until the docs merge. Nobody catches it, because
+whoever wrote the link already has the file open. Check which ref actually carries the spec before
+writing the URL: link the integration branch when the spec is already there, and when it is not,
+either land the docs first or link the commit and say the permalink is pinned to that version. A
+dead link in a fresh issue teaches the reader that the references are decoration, and that lesson
+sticks to the ones that work too.
+
+Linking into the implementation plan for a task's technique detail — the failing test to write
+first, the RED-GREEN sequence — is fine and usually better than pasting it, which would blow the
+budget.
+
+**Name the range and the stop point, not just the entry.** An anchor like `#task-4` says where to
+start and nothing about where to stop, while the tools that execute plans default to the *whole
+plan* — `superpowers:subagent-driven-development` states outright that it runs every task without
+pausing. A child whose plan reference is a bare anchor therefore hands its executor a document
+whose natural unit of work is the entire effort, and it will run straight through the boundary the
+tracking issue exists to draw: touching everything, closing nothing.
+
+```markdown
+**Plan:** [tasks 4–5](<link to task 4>) — stop at the end of task 5; task 6 is #1512.
+```
+
+Two references, two jobs: the spec section says what correct means, the plan range says how far
+this issue reaches. Write the stop as a sentence, not as an anchor — an anchor cannot say "and no
+further".
+
+**But the link may not be load-bearing.** Test it: could someone execute this child correctly
+without opening the plan? If the answer is no — "the table with each type's shape is in the plan",
+"the field list is in task 7" — then what you linked is not technique. It is *requirement*, and
+requirement is durable knowledge: move it into the spec and link the spec section instead.
+
+This is the difference between an issue that references detail and an issue that outsources it.
+The second one is not standalone no matter how well it is written, and it makes a scaffolding
+document permanently load-bearing.
+
+State the precedence too, because the plan will not be maintained after the graph exists:
+
+> **The child issue is canonical for scope and acceptance; the plan is reference for technique.
+> If they disagree, the child wins.**
+
+Without that line, someone reads a task the issue has since outgrown and builds the wrong thing.
+With it, the plan is free to go stale without misleading anyone — which is what makes referencing
+it safe in the first place.
+
+What never goes in a child issue: rationale, alternatives considered, tradeoffs, background. All
+of it lives in the spec, and a copy is a future contradiction.
+
+## Creating them
+
+Two-stage, because issues are outward-facing and awkward to unwind.
+
+**Stage 1 — propose the tracking issue in chat.** Full body, plus the proposed child list as
+titles only. This is where the delivery boundary gets agreed. Wait for approval.
+
+If reconciliation left a decision open and this delivery is proceeding anyway, the proposal is the
+one moment all three marks are visible together — so show them: the decision issue already exists
+and has a number, the boundary's **Out** names the contested surface and links it, and the child
+that touches it is flagged. After creation each of the three lives in a different issue and nobody
+sees the set again.
+
+**Stage 2 — create.** Tracking first, then children, then edit the tracking body to include the
+real child numbers:
+
+```bash
+TRACKER=<owner>/<tracker>
+
+TRACKING_URL=$(gh issue create -R "$TRACKER" \
+  --title "<house tracking prefix> Soft shutdown" \
+  --label "kdd:tracking" --label "<house domain label>" \
+  --assignee @me \
+  --body-file /tmp/tracking.md)
+
+gh issue create -R "$TRACKER" \
+  --title "<house task prefix> Add terminal-status guard to run()" \
+  --label "kdd:delivery" --label "<house domain label>" \
+  --assignee @me \
+  --body-file /tmp/child-1.md
+```
+
+Use `--body-file`, not `--body` with inline text: shell quoting mangles Markdown, and a mangled
+issue body is a silent failure you will not notice until someone reads it.
+
+**Backfill the placeholders in the child bodies too, not only in the tracking checklist.** While
+drafting you do not have the numbers yet, so children reference each other by placeholder — `#A`,
+`#N2`, "the route task". After creation it is obvious to fix the tracking checklist, because you
+are already editing it. The child bodies are the ones that get forgotten, and a dependency reading
+_"must close before #E opens the route"_ names nothing. Sweep them:
+
+```bash
+gh issue list -R "$TRACKER" --label kdd:delivery --state open \
+  --json number,body --jq '.[] | select(.body | test("#[A-Z]\\b|#N[0-9]")) | .number'
+```
+
+Anything this returns still carries a placeholder. A dependency nobody can resolve is worse than
+no dependency stated: it looks like the ordering was thought through.
+
+Once the tracking issue exists, write its number back into the spec's `**Tracking:**` field and
+set `**Status:** In delivery`. The link is bidirectional or it is not a link — a spec that does
+not know its own tracking issue forces every reader to search.
+
+Report the created URLs to the user. Every one.
+
+## Updating an existing graph
+
+Re-running KDD on the same spec must **update**, never recreate. A regenerated issue loses its
+comments, assignees, and cross-references — precisely the coordination value the tracker holds.
+
+Find the existing graph before creating anything:
+
+```bash
+gh issue list -R "$TRACKER" --label "kdd:tracking" --state all \
+  --search "SPEC-0042" --json number,title,body,state
+```
+
+Match children by their spec-section reference in the body, not by title — titles get edited by
+humans, and that is fine.
+
+| Situation | Action |
+|---|---|
+| Child exists, unchanged | Leave it alone |
+| Child exists, scope changed | `gh issue edit` the body. Note what changed in a comment |
+| New child needed | Create it, add it to the tracking checklist |
+| Child no longer needed | Close with a comment saying why. Do not delete |
+| Boundary changed | Edit the tracking body |
+
+**Material change gate:** if children are being added, removed, or re-scoped, present the diff
+in chat before touching anything. Mechanical edits — a corrected command, a fixed link — do not
+need a gate. The line is whether someone reading the issue would be surprised.

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "kdd",
+  "description": "Knowledge-Driven Development — skills that keep durable knowledge in the repository and coordination in the tracker",
+  "owner": {
+    "name": "Diego Saraiva",
+    "email": "diegosaraiva@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "kdd",
+      "description": "Turns an idea, RFC, discussion or undocumented behavior into an approved repository spec, then takes that spec through catalog, conflict reconciliation, a GitHub tracking + child issue graph, durable docs and the PR body.",
+      "version": "0.1.0",
+      "source": "./",
+      "category": "development",
+      "author": { "name": "Diego Saraiva", "email": "diegosaraiva@gmail.com" },
+      "keywords": ["skills", "specs", "knowledge", "adr", "issue-tracking", "delivery"]
+    }
+  ]
+}
