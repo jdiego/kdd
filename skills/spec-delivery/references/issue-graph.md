@@ -342,8 +342,28 @@ gh issue list -R "$TRACKER" --label "kdd:tracking" --state all \
   --search "SPEC-0042" --json number,title,body,state
 ```
 
+Then list the children **from the tracker, by label** — never from the tracking issue's checklist:
+
+```bash
+gh issue list -R "$TRACKER" --label "kdd:delivery" --state all \
+  --search "SPEC-0042" --json number,title,body,state
+```
+
+**The checklist is the most stale artifact in the graph.** It is edited by hand, it is what people
+forget when they add a child in a hurry, and a child missing from it is invisible to a reader who
+trusts it. Discover from it and the re-run recreates exactly the child somebody forgot to list —
+the duplicate then has to be closed, and the original keeps the comments while the checklist keeps
+pointing at neither. This has happened: two of three runs on this path created a duplicate, and
+both traced it to reading the checklist instead of the label.
+
 Match children by their spec-section reference in the body, not by title — titles get edited by
 humans, and that is fine.
+
+**Prefer re-scoping a child to closing it and opening a replacement.** When an amendment changes
+what a child must do but not which surface it touches, the existing issue is still the right
+container: edit the body and comment what moved. Closing and recreating throws away the comments,
+the assignee and the history — the coordination the tracker exists to hold — and buys nothing.
+Close a child only when the work itself stopped being needed.
 
 | Situation | Action |
 |---|---|
