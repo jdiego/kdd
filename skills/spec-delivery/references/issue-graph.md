@@ -151,8 +151,11 @@ on something outside this effort entirely, that is a genuine boundary — say so
 
 ## Child issues
 
-Derived from the implementation plan's tasks, one per independently verifiable deliverable. If
-the plan's task granularity is finer than that (write test / run test / implement / commit),
+One per independently verifiable deliverable. Derive them from an implementation plan when the
+project has one, and **directly from the spec's rules when it does not** — a plan is not a
+prerequisite. Measured: decomposing the same spec with and without a plan produced equivalent
+graphs, both inside budget, both with acceptance and a verification command on every child. If the
+plan's task granularity is finer than a deliverable (write test / run test / implement / commit),
 group the cycle into one child — a child issue is a reviewable unit of work, not a step.
 
 ````markdown
@@ -237,7 +240,10 @@ sticks to the ones that work too.
 
 Linking into the implementation plan for a task's technique detail — the failing test to write
 first, the RED-GREEN sequence — is fine and usually better than pasting it, which would blow the
-budget.
+budget. **Do not paste it in when there is no plan to link, either.** Across two arms of runs, not
+one child carried a RED-GREEN sequence — with a plan they linked it, without a plan they omitted it,
+and both were executable. How the implementer works is project practice, not issue content; what
+the child owes them is what to do, what "done" means, and the command that proves it.
 
 **Name the range and the stop point, not just the entry.** An anchor like `#task-4` says where to
 start and nothing about where to stop, while the tools that execute plans default to the *whole

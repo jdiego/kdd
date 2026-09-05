@@ -85,7 +85,7 @@ that people route around.
 | Source | Intake |
 |---|---|
 | Already canonical under `docs/specs/` | Amend in place, keep its id — see [Evolution](#1b-when-a-cataloged-spec-changes) |
-| Provisional file in `docs/superpowers/specs/` | `git mv` during normalization. See `references/sources/superpowers.md` |
+| Provisional file in the project's staging area for drafts | `git mv` during normalization. The path is project configuration — never a directory named after the tool that wrote the file |
 | Approved RFC or design doc elsewhere in the repo | Move or normalize in place per the repo's ownership conventions |
 | External — issue thread, wiki, design tool | **Not spec text yet.** `kdd:spec-authoring` writes it and keeps a named origin link; this skill catalogs what comes back. Never delete or rewrite the external source |
 
