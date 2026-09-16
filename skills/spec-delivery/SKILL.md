@@ -1,6 +1,6 @@
 ---
 name: spec-delivery
-description: "Prepares the PR body for tracked delivery work, catalogs approved knowledge as a spec with a stable SPEC-NNNN id, turns a spec into GitHub tracking and child issues, and keeps durable docs in sync with what shipped — the repository holds the knowledge, the tracker holds only coordination. Triggers on requests like these, in any language: 'prepare the PR for this delivery' / 'monta o corpo do PR fechando as issues que ficaram prontas'; 'record this as a follow-up' / 'registra isso que ficou de fora pra não se perder'; 'I found this while implementing and it is documented nowhere' / 'descobri isso implementando e não está documentado'; 'the spec is approved, prepare it for implementation' / 'a spec foi aprovada, bora preparar pra implementação'; 'catalog this spec' / 'cataloga essa spec'; 'turn this RFC into issues' / 'transforma essa RFC em issues de tracking e filhas'; 'does this spec conflict with anything we decided?' / 'essa spec bate de frente com alguma coisa?'; 'split this delivery into trackable work' / 'divide essa entrega em trabalho rastreável'; 'I updated the spec, resync what is needed' / 'atualizei a spec, ajusta o que for preciso'. Not for opening the PR itself — that belongs to the project's PR workflow. Not for writing the implementation plan. Not for filing a standalone bug with no approved knowledge involved."
+description: "Prepares the PR body for tracked delivery work, catalogs approved knowledge as a spec with a stable SPEC-NNNN id, turns a spec into GitHub tracking and child issues, and keeps durable docs in sync with what shipped — the repository holds the knowledge, the tracker holds only coordination. Triggers on requests like these, in any language: 'prepare the PR for this delivery'; 'record this as a follow-up'; 'I found this while implementing and it is documented nowhere'; 'the spec is approved, prepare it for implementation'; 'catalog this spec'; 'turn this RFC into issues'; 'does this spec conflict with anything we decided?'; 'split this delivery into trackable work'; 'I updated the spec, resync what is needed'. Not for opening the PR itself — that belongs to the project's PR workflow. Not for writing the implementation plan. Not for filing a standalone bug with no approved knowledge involved."
 ---
 
 # Knowledge-Driven Delivery
@@ -70,9 +70,9 @@ Also note the tracker's existing conventions before writing anything — its tit
 label vocabulary, and the language its issues are written in. KDD adds a thin layer; it does not
 replace a house style that 1500 issues already follow.
 
-**Language:** metadata keys and status values are English (they are machine-ish vocabulary and
-stay stable across repos). All prose — spec bodies, issue titles and bodies, PR text — follows
-whatever language the repository already uses.
+**Language:** metadata keys, status values **and `Areas` values** are English — they are
+vocabulary, not prose, and they stay stable across repos. All prose — spec bodies, issue titles and
+bodies, PR text — follows whatever language the repository already uses.
 
 ## Step 0.5 — Where did the knowledge come from?
 

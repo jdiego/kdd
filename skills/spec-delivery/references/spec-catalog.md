@@ -49,8 +49,19 @@ worth carrying because it makes the claim auditable later, and worth nothing as 
 approval happened. A spec without it is not suspect; a spec whose `Approved-by` you filled in
 yourself is.
 
-Keys and status values stay English across repos — they are vocabulary, not prose. The body of
-the spec is written in the repository's language.
+Keys, status values and `Areas` values stay English across repos — they are vocabulary, not
+prose. The body of the spec is written in the repository's language.
+
+**Settle the language of `Areas` before the reuse rule applies, because reuse cannot fix it
+afterwards.** The first spec in a catalog sets the vocabulary, and every later spec is told to reuse
+it. If the first one wrote `maintenance` in the repository's own language, reuse faithfully copies
+that forward and the catalog never gets an English area again. `Components` are paths and carry no
+language of their own.
+
+If the index already holds non-English areas, do not add another one and do not rewrite them in
+passing — say so, and offer to migrate the vocabulary in one change. A catalog with two languages
+of areas is worse than either: the same concern ends up under two names and the reconciliation
+filter matches half of it.
 
 **Status vocabulary:**
 
