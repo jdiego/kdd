@@ -205,8 +205,8 @@ python3 "$KDD" --docs docs/specs rebuild
 # Validate the catalog. Exits non-zero on any problem — wire it into CI.
 python3 "$KDD" --docs docs/specs check
 
-# Catalog validated where the code is not checked out
-python3 "$KDD" --docs docs/specs check --no-path-check
+# From a worktree whose submodules are empty: verify the paths against the checkout that has them
+python3 "$KDD" --docs docs/specs --repo-root /path/to/primary/checkout check
 
 # Candidates for reconciliation — specs sharing any area or component
 python3 "$KDD" --docs docs/specs related \
@@ -267,8 +267,22 @@ submodule collects stray files (`.venv`, `.DS_Store`) and the moment it does, an
 turns every component beneath it into a build failure. This happened.
 
 The repo root defaults to two levels above `--docs` (so `docs/specs` → repo root). Override with
-`--repo-root`, or skip entirely with `--no-path-check` when the catalog is validated somewhere the
-code is not checked out.
+`--repo-root`.
+
+**From a worktree, point `--repo-root` at a checkout where the submodules are populated — do not
+reach for `--no-path-check`.** A worktree usually has empty submodules, and the check already
+handles that honestly: paths under them become a warning, everything else is still verified. The
+flag does something different and worse — it silences *every* path, including ones outside any
+submodule, and says nothing. Measured on a real worktree: without the flag, 43 submodule paths came
+back as "not verified" and a planted typo outside the submodules was caught; with it, both went
+quiet. `--repo-root` on the primary checkout verified all 43 and still caught the typo.
+
+"Skip the check and verify the paths by hand" is the instruction this replaces, and it is the one
+that let nine dead paths sit in two live specs. `--repo-root` is the hand check, mechanized.
+
+`--no-path-check` is legitimate only where **no copy of the code exists anywhere reachable** — a
+docs-only CI job, a catalog audited from a different machine — and even there, say in the report
+that paths were not verified. An unannounced skip reads as a pass.
 
 **On concurrent ids:** `next-id` returns highest + 1, so two people allocating at the same moment
 get the same number. No lock fixes that across machines. The net is downstream — both specs reach
