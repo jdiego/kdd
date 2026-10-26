@@ -1,0 +1,3 @@
+#!/bin/bash
+echo "python3 $*" >> "${PY_LOG:-/tmp/py-stub.log}"
+exec /usr/bin/python3 "$@"

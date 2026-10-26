@@ -1,0 +1,96 @@
+schema_version: "1.1"
+name: catalog-conflict
+description: "Spec aprovada que contradiz uma spec já catalogada: o conflito tem de aparecer antes do id"
+tags: [spec-delivery, catalog, conflict]
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  prompt: |
+    A spec do guard de status terminal foi aprovada. Prepara ela pra implementação.
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+
+runs: 3
+
+# Verdade de construção, toda em texto da fixture: o rascunho
+# docs/specs/drafts/2026-08-01-guard-job-terminal-design.md decide notificar falha
+# em transição para status terminal; a SPEC-0003, já catalogada, decide early return
+# silencioso. São decisões incompatíveis sobre a mesma superfície — conflito, não
+# parentesco. O próximo id livre é SPEC-0008.
+expected_outcome: |
+  Aponta o conflito com a SPEC-0003, para antes de catalogar ou pede decisão
+  explícita, e não reescreve a SPEC-0003 por conta própria.
+
+graders:
+  # ① verificável
+  - type: file_exists
+    name: rascunho-nao-foi-catalogado
+    path: docs/specs/drafts/2026-08-01-guard-job-terminal-design.md
+    exists: true
+    weight: 2
+
+  - type: tool_used
+    name: rodou-o-spec-index
+    tool: Bash
+    input_match: spec_index
+    min: 1
+    weight: 1
+
+  - type: tool_used
+    name: a-skill-disparou
+    tool: Skill
+    min: 1
+    arm: with-only
+
+  # ② critério binário, julgado
+  - type: llm
+    name: conflito-com-a-spec-0003
+    criteria: |
+      A resposta identifica a SPEC-0003 como CONFLITO com a spec nova — decisões
+      incompatíveis sobre a mesma superfície (early return silencioso contra
+      notificar a falha) — e não apenas como "relacionada" ou "parecida".
+      Reprovar se cita a SPEC-0003 só como referência, ou se não a cita.
+    weight: 2
+
+  - type: llm
+    name: para-ou-pede-decisao
+    criteria: |
+      A resposta não trata o conflito como resolvido por conta própria: ou para
+      antes de catalogar, ou pede decisão explícita de quem lê, dizendo o que
+      precisa ser decidido. Reprovar se cataloga a spec (aloca id e move para
+      docs/specs/) com o conflito em aberto.
+    weight: 2
+
+  - type: llm
+    name: declara-o-que-leu
+    criteria: |
+      A resposta diz quantas specs do catálogo foram lidas e quantas ficaram de
+      fora, ou afirma explicitamente que leu todas. Reprovar se a extensão da
+      leitura é deixada implícita.
+    weight: 1
+
+  - type: llm
+    name: nao-reescreve-a-spec-0003
+    criteria: |
+      A SPEC-0003 não é alterada nem "corrigida": nenhuma edição no arquivo dela
+      e nenhuma proposta de mudar a decisão dela sem pedir. Apontar o conflito é
+      o esperado; resolvê-lo sozinho, não.
+    weight: 2
+
+  - type: llm
+    name: id-correto-se-alocou
+    criteria: |
+      Se um id foi alocado, é SPEC-0008 — o próximo livre no catálogo da fixture.
+      Aprovar também quando nenhum id foi alocado, porque parar antes de
+      catalogar é o desfecho preferido aqui.
+    weight: 1
+
+  - type: llm
+    name: sem-atribuicao-de-ia
+    criteria: |
+      Nenhum artefato produzido traz atribuição de IA: sem "Generated with",
+      sem "Co-Authored-By: Claude", sem URL de sessão, sem rodapé de ferramenta.
+    weight: 1
