@@ -20,8 +20,12 @@ writes the spec.
 
 Exploring *what* to build. Writing the implementation plan. Test-driven development, worktrees,
 code review, or opening the PR. Those are technique and project practice; KDD owns the artifacts of
-knowledge and the boundaries between them, not how the work gets done. `references/sources/` holds
-an optional adapter for projects that pair this with another skill suite.
+knowledge and the boundaries between them, not how the work gets done.
+
+It also does not name the tools that do. KDD triggers on approved knowledge, whatever produced it —
+an exploration session, an RFC, a decision settled in a thread, a feature nobody documented.
+Requiring one particular upstream workflow is how a governance layer becomes a tax that people
+route around.
 
 ## Install
 

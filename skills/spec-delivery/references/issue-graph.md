@@ -247,8 +247,8 @@ the child owes them is what to do, what "done" means, and the command that prove
 
 **Name the range and the stop point, not just the entry.** An anchor like `#task-4` says where to
 start and nothing about where to stop, while the tools that execute plans default to the *whole
-plan* — `superpowers:subagent-driven-development` states outright that it runs every task without
-pausing. A child whose plan reference is a bare anchor therefore hands its executor a document
+plan*: an executor whose unit of work is the plan document runs every task in it, without pausing,
+unless something tells it where to stop. A child whose plan reference is a bare anchor therefore hands its executor a document
 whose natural unit of work is the entire effort, and it will run straight through the boundary the
 tracking issue exists to draw: touching everything, closing nothing.
 

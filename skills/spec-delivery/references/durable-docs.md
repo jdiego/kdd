@@ -54,6 +54,13 @@ misleads. Update it in the PR that performs the step.
 A rollback path is not optional. A plan that only describes the happy path is the one you cannot
 use at 2am, which is the only time you will need it.
 
+**A task-by-task implementation plan is not one of these documents.** Whatever wrote it, that file
+is scaffolding: once the child issues exist, its canonical form is the issue graph and the file has
+no readers. Do not file it under `docs/plans/` "for history" — that directory is for documents
+someone opens during a rollback at 2am, and mixing an executed task list into it trains people to
+skim the one directory that most needs to be trustworthy. Git history already keeps the plan if
+anyone ever wants it.
+
 ## Architecture, ADRs, runbooks
 
 These live wherever the repo already keeps them — look before you write, and check the project's

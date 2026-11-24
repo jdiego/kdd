@@ -76,8 +76,8 @@ bodies, PR text — follows whatever language the repository already uses.
 
 ## Step 0.5 — Where did the knowledge come from?
 
-**Trigger on approved knowledge, not on the tool that produced it.** A spec from
-`superpowers:brainstorming`, an approved RFC, a design doc that predates any of this, a decision
+**Trigger on approved knowledge, not on the tool that produced it.** A design settled in an
+exploration session, an approved RFC, a design doc that predates any of this, a decision
 settled in a long issue thread — after approval they are the same thing, and they go through the
 same gates. Requiring one particular upstream workflow is how a governance layer becomes a tax
 that people route around.

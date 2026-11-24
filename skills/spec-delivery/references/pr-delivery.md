@@ -128,9 +128,8 @@ needs both services up, state it plainly:
 Not run: full suite (requires Postgres + MinIO); ran only the affected module.
 ```
 
-An unmentioned gap reads as a gap that does not exist. This is the same discipline as
-`superpowers:verification-before-completion` — evidence before assertions, and honesty about the
-edges of what was verified.
+An unmentioned gap reads as a gap that does not exist. The discipline is evidence before
+assertions, and honesty about the edges of what was verified.
 
 ## Before handing off
 

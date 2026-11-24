@@ -35,7 +35,7 @@ noise on GitHub, and a spec nobody can read comfortably is a spec nobody reads.
 | Field | Required | Meaning |
 |---|---|---|
 | `Status` | yes | Where the spec sits in its lifecycle. Vocabulary below |
-| `Date` | yes | Approval date, `YYYY-MM-DD`. Not the brainstorming date |
+| `Date` | yes | Approval date, `YYYY-MM-DD`. Not the date the draft was written |
 | `Areas` | yes | Coarse domain tags, comma-separated. The primary filter for reconciliation |
 | `Components` | yes | Concrete code units this spec touches — module paths, services, apps |
 | `Related` | yes | Spec ids that overlap or extend. `None` if genuinely none |
@@ -117,7 +117,7 @@ taxonomy purely to dodge the one question worth asking.
 
 - `NNNN` is zero-padded to four digits, so `ls` sorts by id.
 - The slug is lowercase, hyphenated, derived from the title, without the `-design` suffix the
-  brainstorming filename carries.
+  a draft filename may carry.
 - The date drops out of the filename. It lives in `Date` — the id is the stable handle now, and
   a dated filename invites people to sort by recency instead of reading the index.
 
