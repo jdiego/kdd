@@ -1,6 +1,6 @@
 ---
 name: spec-authoring
-description: "Turns raw or just-settled knowledge into a canonical repository spec: a decision reached in a meeting, an RFC, a decision buried in an issue thread, a design doc in the wrong format, or an existing feature nobody ever documented. Produces one Markdown spec and stops at human approval; it never allocates ids, issues, or delivery work. Triggers on requests like these, in any language: 'record this decision as project knowledge'; 'turn this RFC into a spec'; 'document what this module actually does today'; 'normalize this old design doc into our spec format'; 'this thread became an architecture decision, I want it written as a spec'. Not for exploring what to build or weighing options — that is open-ended design and comes before this. Not for cataloging, issues, PRs or delivery: those act on a spec that is already approved."
+description: "Writes knowledge that is already settled — a meeting decision, an RFC, an issue thread, an old design doc, or existing behavior nobody documented — as a repository spec, then stops for human approval. Not for exploring options before deciding."
 ---
 
 # Spec authoring

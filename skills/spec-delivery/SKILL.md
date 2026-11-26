@@ -1,6 +1,6 @@
 ---
 name: spec-delivery
-description: "Prepares the PR body for tracked delivery work, catalogs approved knowledge as a spec with a stable SPEC-NNNN id, turns a spec into GitHub tracking and child issues, and keeps durable docs in sync with what shipped — the repository holds the knowledge, the tracker holds only coordination. Triggers on requests like these, in any language: 'prepare the PR for this delivery'; 'record this as a follow-up'; 'I found this while implementing and it is documented nowhere'; 'the spec is approved, prepare it for implementation'; 'catalog this spec'; 'turn this RFC into issues'; 'does this spec conflict with anything we decided?'; 'split this delivery into trackable work'; 'I updated the spec, resync what is needed'. Not for opening the PR itself — that belongs to the project's PR workflow. Not for writing the implementation plan. Not for filing a standalone bug with no approved knowledge involved."
+description: "Carries an approved spec through delivery: gives it a SPEC-NNNN id, checks conflicts with existing specs, creates tracking and child issues, records findings and follow-ups that surface while building, and writes the PR body. Not for opening the PR, implementation plans, or standalone bugs."
 ---
 
 # Knowledge-Driven Delivery
