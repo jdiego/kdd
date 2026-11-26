@@ -1,5 +1,5 @@
 ---
-name: spec-authoring
+name: scribe
 description: "Writes knowledge that is already settled — a meeting decision, an RFC, an issue thread, an old design doc, or existing behavior nobody documented — as a repository spec, then stops for human approval. Not for exploring options before deciding."
 ---
 

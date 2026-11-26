@@ -1,6 +1,9 @@
 # KDD — Knowledge-Driven Development
 
-Two Claude Code skills for one idea: **the repository holds the durable knowledge; the tracker
+Claude Code skills that answer one question for every piece of knowledge a project produces: does
+this belong in the repository, or in the issue tracker?
+
+Two skills today, one idea: **the repository holds the durable knowledge; the tracker
 holds only coordination.** A spec is the truth. An issue is a pointer to the truth plus the small
 amount of context needed to act. When those two roles blur, both rot — the issue goes stale because
 nobody updates a copy, and the spec goes stale because the real decisions ended up in issue
@@ -8,8 +11,8 @@ comments.
 
 | Skill | From | To |
 |---|---|---|
-| `kdd:spec-authoring` | an idea settled in a meeting, an RFC, a decision buried in a thread, a feature nobody documented | one approved spec, and it stops there |
-| `kdd:spec-delivery` | an approved spec | a stable `SPEC-NNNN` id, a conflict check against the catalog, a GitHub tracking + child issue graph, durable docs, and the PR body |
+| `kdd:scribe` | an idea settled in a meeting, an RFC, a decision buried in a thread, a feature nobody documented | one approved spec, and it stops there |
+| `kdd:shepherd` | an approved spec | a stable `SPEC-NNNN` id, a conflict check against the catalog, a GitHub tracking + child issue graph, durable docs, and the PR body |
 
 They are separate because there are two human gates — approving knowledge, and approving a delivery
 boundary — and a cut belongs where the process already serializes through a durable artifact and a
