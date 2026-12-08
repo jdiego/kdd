@@ -1,6 +1,6 @@
 ---
-name: shepherd
-description: "Carries an approved spec through delivery: gives it a SPEC-NNNN id, checks conflicts with existing specs, creates tracking and child issues, records findings and follow-ups that surface while building, and writes the PR body. Not for opening the PR, implementation plans, or standalone bugs."
+name: dispatch
+description: "Carries an approved spec through delivery: gives it a SPEC-NNNN id, checks conflicts with existing specs, creates tracking and child issues, records findings and follow-ups that surface while building, and writes the PR body. Not for implementing the work, opening the PR, writing implementation plans, or filing standalone bugs."
 ---
 
 # Knowledge-Driven Delivery
@@ -87,14 +87,14 @@ that people route around.
 | Already canonical under `docs/specs/` | Amend in place, keep its id — see [Evolution](#1b-when-a-cataloged-spec-changes) |
 | Provisional file in the project's staging area for drafts | `git mv` during normalization. The path is project configuration — never a directory named after the tool that wrote the file |
 | Approved RFC or design doc elsewhere in the repo | Move or normalize in place per the repo's ownership conventions |
-| External — issue thread, wiki, design tool | **Not spec text yet.** `kdd:scribe` writes it and keeps a named origin link; this skill catalogs what comes back. Never delete or rewrite the external source |
+| External — issue thread, wiki, design tool | **Not spec text yet.** The `scribe` skill writes it and keeps a named origin link; this skill catalogs what comes back. Never delete or rewrite the external source |
 
 Two conditions gate everything downstream, and they are not the same:
 
 - **It must be approved.** A document that looks finished is not approved. Ask if you cannot
   point at the approval.
 - **If nothing approved exists, stop.** Do not catalog an idea into authority. Hand off to
-  `kdd:scribe`, or to whatever the project uses to produce approved knowledge.
+  the `scribe` skill, or to whatever the project uses to produce approved knowledge.
 
 **This skill never writes the spec.** Normalizing metadata, fixing a heading, moving the file — that
 is cataloging. Composing the decision, the rules, the non-goals or the acceptance section is
@@ -121,11 +121,21 @@ them — do that one well rather than dragging the user through the whole pipeli
 ## The catalog script (any mode that touches the catalog)
 
 Id allocation, the index, and candidate selection belong to `scripts/spec_index.py` — not to
-reading the directory yourself. It lives in this skill's directory, so `python3
-scripts/spec_index.py` from the repo root will not find it. Resolve it once per session:
+reading the directory yourself. It lives in this skill's own directory, next to this file, so
+`python3 scripts/spec_index.py` from the repo root will not find it. Resolve it once per session.
+
+**Use this skill's own directory first** — the agent that loaded the skill knows where it is (Claude
+Code states it as the skill's base directory):
 
 ```bash
-KDD=$(find ~/.claude/skills ~/.claude/plugins .claude/skills -path '*/scripts/spec_index.py' 2>/dev/null | head -1)
+KDD="<this skill's directory>/scripts/spec_index.py"
+```
+
+Only if you cannot tell where this skill is installed, search the places agents install skills:
+
+```bash
+KDD=$(find ~/.claude/skills ~/.claude/plugins .claude/skills ~/.agents/skills .agents/skills \
+        ~/.codex/skills .codex/skills -path '*/scripts/spec_index.py' 2>/dev/null | head -1)
 ```
 
 **This binds every mode, including a reconciliation done in passing while decomposing.** If you

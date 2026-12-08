@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: catalog-conflict
 description: "Spec aprovada que contradiz uma spec já catalogada: o conflito tem de aparecer antes do id"
-tags: [shepherd, catalog, conflict]
+tags: [dispatch, catalog, conflict]
 
 context:
   scaffold_script: scaffold.sh

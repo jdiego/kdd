@@ -12,7 +12,7 @@ comments.
 | Skill | From | To |
 |---|---|---|
 | `kdd:scribe` | an idea settled in a meeting, an RFC, a decision buried in a thread, a feature nobody documented | one approved spec, and it stops there |
-| `kdd:shepherd` | an approved spec | a stable `SPEC-NNNN` id, a conflict check against the catalog, a GitHub tracking + child issue graph, durable docs, and the PR body |
+| `kdd:dispatch` | an approved spec | a stable `SPEC-NNNN` id, a conflict check against the catalog, a GitHub tracking + child issue graph, durable docs, and the PR body |
 
 They are separate because there are two human gates — approving knowledge, and approving a delivery
 boundary — and a cut belongs where the process already serializes through a durable artifact and a
@@ -32,10 +32,27 @@ route around.
 
 ## Install
 
+Two ways in. Pick one: installing both leaves you with every skill twice.
+
+**As a Claude Code plugin** — the whole set as one bundle, updated when a new version ships:
+
 ```
-/plugin marketplace add <owner>/kdd
+/plugin marketplace add jdiego/kdd
 /plugin install kdd@kdd
 ```
+
+The skills are then invoked as `kdd:scribe` and `kdd:dispatch`.
+
+**As plain skills** — editable copies in your project, for Claude Code or any other agent that
+reads `SKILL.md` files:
+
+```bash
+npx skills@latest add jdiego/kdd
+```
+
+Installed this way the skills have no `kdd:` prefix: they are just `scribe` and `dispatch`.
+Nothing in them depends on being a plugin — the catalog script is found through the skill's own
+directory, wherever the agent installed it.
 
 ## The parts that carry the weight
 
