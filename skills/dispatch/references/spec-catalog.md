@@ -126,7 +126,9 @@ taxonomy purely to dodge the one question worth asking.
 **A repository with more than one catalog gives each one a scope** (`SPEC-AUTH-0042`, uppercase
 letters and digits). Unscoped numbering restarts per catalog, so two specs would share an id and a
 `Related: SPEC-0003` would no longer say which one it means. Where the project keeps its catalogs
-and how a scope is named is project configuration. A catalog is all scoped or all unscoped.
+and how a scope is named is project configuration. A catalog is all scoped or all unscoped, and
+once there is more than one, every catalog is scoped — the cross-cutting one included. A bare
+`SPEC-0003` inside a scoped catalog cannot say which catalog it means, so `check` rejects it.
 
 Always `git mv`. The spec's revision history — what changed between draft and approval — is part
 of the knowledge.
@@ -242,15 +244,17 @@ python3 "$KDD" --docs auth/docs/specs --scope AUTH next-id
 `--scope` is needed only for the first spec of a scoped catalog; after that the script reads it
 from the filenames and stops with an error if a `--scope` disagrees or the catalog mixes forms.
 `next-id` prints only the number either way: the id is `SPEC-<SCOPE>-` plus it. `check` verifies
-references inside its own catalog and only counts the ones to another catalog, so a cross-catalog
-`Related` is not checked for existence or reciprocity. Check those by hand. With the catalog
-outside `docs/specs`, pass `--repo-root` so `Components` resolve from the repository root.
+references inside its own catalog and lists the ones to another catalog without checking them, so
+a cross-catalog `Related` is not checked for existence or reciprocity: open each listed spec and
+check it by hand. With the catalog outside `docs/specs`, pass `--repo-root` so `Components`
+resolve from the repository root.
 
 Pass the same `--issue-url` to every `rebuild` and `check`: `check` compares the index with one
 regenerated from its own template, so two templates read as drift. Without `--issue-url` the links
 use the `https://github.com/{repo}/issues/{num}` form, which is what older indexes hold;
-`--host <host>` is the older shorthand for that form on another host. `Tracking` accepts nested
-groups (`group/subgroup/project#N`).
+`--host <host>` is the older shorthand for that form on another host. With `--issue-url`,
+`Tracking` also accepts nested groups (`group/subgroup/project#N`); without it, a third path
+segment is a typo and fails `check`.
 
 `--docs` and `--issue-url` work on either side of the subcommand — `--docs X rebuild` and
 `rebuild --docs X` are equivalent. `--docs` defaults to `docs/specs` relative to the current
@@ -328,6 +332,12 @@ share an id.
 
 Use `related` for reconciliation rather than reading the index by eye — it is the same filter,
 applied consistently, and it reports how many specs it skipped.
+
+**`related` reads one catalog: the one `--docs` names.** In a repository with several, run it
+against every catalog the spec could touch — its own, the cross-cutting one, and the catalog of
+each module its `Components` reach — and report the candidates and skipped counts per catalog.
+One run reports "no candidates" for a conflict sitting in the next catalog, in the same tone as a
+search that covered it.
 
 ## Reconciliation in practice
 

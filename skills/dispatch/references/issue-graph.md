@@ -68,8 +68,8 @@ harmless here.
 | `kdd:follow-up` | `FBCA04` | KDD: deliberately deferred work |
 | `kdd:decision-needed` | `D93F0B` | KDD: blocked on a human decision |
 
-**Write the four calls out literally — do not refactor them into a loop over a delimited
-string.** The label names contain a colon, so the obvious compression
+**Write one create call per row, out literally — do not refactor them into a loop over a
+delimited string.** The label names contain a colon, so the obvious compression
 (`for l in "kdd:tracking:0E8A16:desc"; do IFS=: read -r name color desc; ...`) splits in the
 wrong place and silently produces a label named `kdd` with `tracking` as its colour. This has
 actually happened. Four near-identical lines are the cheaper mistake.
@@ -82,11 +82,8 @@ not overlap.
 
 Match the tracker's existing convention — count the prefixes on recent issues rather than
 guessing. Child issues should look like their neighbors, because that is what makes them
-scannable in a list of a thousand. List the titles of the last 100 issues and count them:
-
-```bash
-<titles of the last 100 issues> | grep -oE '^\[[^]]+\]' | sort | uniq -c | sort -rn
-```
+scannable in a list of a thousand. Take the titles of the last 100 issues and count their
+bracketed prefixes (`grep -oE '^\[[^]]+\]' | sort | uniq -c | sort -rn`).
 
 - **Child:** the house task prefix, if one exists.
 - **Tracking:** the house epic/tracking prefix if one exists; otherwise coin one and say you did.

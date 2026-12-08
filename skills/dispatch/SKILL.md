@@ -61,8 +61,8 @@ Then resolve the issue tracker in this order, stopping at the first answer:
 1. A tracker declared in the repo's `CLAUDE.md` / `CLAUDE.local.md`.
 2. An existing convention in recent history — grep commits and existing PR bodies for
    `owner/repo#123` cross-repo references.
-3. List one issue of the current repo with the tracker's CLI: if it has real issues, it is
-   probably the tracker.
+3. List one issue of the current repo with the CLI for the host `git remote -v` shows: if it has
+   real issues, it is probably the tracker.
 4. Ask the user.
 
 **When you discover it by asking or by inference, offer to record it in the repo's `CLAUDE.md`.**
@@ -237,7 +237,8 @@ handle that every issue and PR points at.
 Then run the loop, in this order, and do not stop halfway:
 
 1. **Re-infer metadata** — areas and components may have moved with the behavior.
-2. **Reindex** — `python3 "$KDD" --docs docs/specs rebuild`, then `check`.
+2. **Reindex** — `python3 "$KDD" --docs docs/specs rebuild` (or the catalog path from project
+   configuration), then `check`.
 3. **Reassess conflicts** — mode 2, with the *new* candidate set. This is the step that gets
    skipped, and it is the one that matters: a spec that was compatible last month can conflict
    now precisely because its behavior changed, even when its metadata row did not.

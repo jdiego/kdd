@@ -77,8 +77,14 @@ EMPTY_VALUES = {"", "none", "n/a", "-", "—", "tbd", "todo", "pending"}
 SCOPE_RE = re.compile(r"^[A-Z][A-Z0-9]*$")
 ANY_FILE_RE = re.compile(r"^SPEC-(?:([A-Z][A-Z0-9]*)-)?(\d{4})-.+\.md$")
 ANY_REF_RE = re.compile(r"SPEC-(?:([A-Z][A-Z0-9]*)-)?(\d{4})")
+# Anything in a reference field that starts like an id. A token that is not a whole valid
+# id (SPEC-12, SPEC-auth-0002) is a typo, and a typo that matched nothing used to pass.
+REF_TOKEN_RE = re.compile(r"SPEC-[A-Za-z0-9-]*")
 META_RE = re.compile(r"^\*\*([A-Za-z][A-Za-z-]*):\*\*\s*(.*?)\s*$")
-ISSUE_REF_RE = re.compile(r"^([\w.-]+(?:/[\w.-]+)+)#(\d+)$")
+ISSUE_REF_RE = re.compile(r"^([\w.-]+/[\w.-]+)#(\d+)$")
+# group/subgroup/project#N: accepted only with a template the user gave. With the default
+# links a third path segment is a typo, and it would render a dead link.
+NESTED_ISSUE_REF_RE = re.compile(r"^([\w.-]+(?:/[\w.-]+)+)#(\d+)$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -144,21 +150,26 @@ class Spec:
             return []
         return [v.strip() for v in raw.split(",") if v.strip()]
 
+    def _tokens(self, key: str) -> list[str]:
+        return REF_TOKEN_RE.findall(self.meta.get(key, ""))
+
+    def _ids(self, key: str) -> list[tuple[str | None, int]]:
+        return [
+            (m.group(1), int(m.group(2)))
+            for t in self._tokens(key)
+            if (m := ANY_REF_RE.fullmatch(t))
+        ]
+
     def refs(self, key: str) -> list[int]:
         """Ids this field names inside this catalog."""
-        return [
-            int(n)
-            for sc, n in ANY_REF_RE.findall(self.meta.get(key, ""))
-            if (sc or None) == self.scope
-        ]
+        return [n for sc, n in self._ids(key) if sc == self.scope]
 
     def foreign_refs(self, key: str) -> list[str]:
         """Ids this field names in another catalog — not verifiable from here."""
-        return [
-            fmt_id(sc or None, int(n))
-            for sc, n in ANY_REF_RE.findall(self.meta.get(key, ""))
-            if (sc or None) != self.scope
-        ]
+        return [fmt_id(sc, n) for sc, n in self._ids(key) if sc != self.scope]
+
+    def malformed_refs(self, key: str) -> list[str]:
+        return [t for t in self._tokens(key) if not ANY_REF_RE.fullmatch(t)]
 
     def is_blank(self, key: str) -> bool:
         """Present but carrying no information — a key with nothing usable after it."""
@@ -297,17 +308,33 @@ def component_status(root: Path, comp: str) -> str:
     return "missing"
 
 
-def issue_link(raw: str, issue_url: str = DEFAULT_ISSUE_URL) -> str:
+@dataclass(frozen=True)
+class IssueLinks:
+    """How Tracking renders and validates: the link template, and whether nesting is allowed."""
+
+    template: str = DEFAULT_ISSUE_URL
+    nested: bool = False
+
+    @property
+    def ref_re(self) -> re.Pattern[str]:
+        return NESTED_ISSUE_REF_RE if self.nested else ISSUE_REF_RE
+
+    @property
+    def form(self) -> str:
+        return "group/project#N" if self.nested else "owner/repo#N"
+
+
+def issue_link(raw: str, links: IssueLinks = IssueLinks()) -> str:
     """Render owner/repo#N as a Markdown link; pass anything else through."""
     raw = raw.strip()
-    m = ISSUE_REF_RE.match(raw)
+    m = links.ref_re.match(raw)
     if not m:
         return raw or "—"
     repo, num = m.group(1), m.group(2)
-    return f"[#{num}]({issue_url.replace('{repo}', repo).replace('{num}', num)})"
+    return f"[#{num}]({links.template.replace('{repo}', repo).replace('{num}', num)})"
 
 
-def index_body(specs: list[Spec], issue_url: str) -> str:
+def index_body(specs: list[Spec], links: IssueLinks) -> str:
     """The generated portion of index.md, as a string."""
     if not specs:
         return "_No specifications cataloged yet._"
@@ -324,7 +351,7 @@ def index_body(specs: list[Spec], issue_url: str) -> str:
                 status=s.meta.get("Status", "—"),
                 areas=", ".join(s.values("Areas")) or "—",
                 components=", ".join(s.values("Components")).replace("|", "\\|") or "—",
-                tracking=issue_link(s.meta.get("Tracking", ""), issue_url),
+                tracking=issue_link(s.meta.get("Tracking", ""), links),
             )
         )
     return "\n".join(rows)
@@ -361,7 +388,7 @@ def cmd_next_id(docs: Path, scope: str | None = None) -> int:
     return 0
 
 
-def cmd_rebuild(docs: Path, issue_url: str, scope: str | None = None) -> int:
+def cmd_rebuild(docs: Path, links: IssueLinks, scope: str | None = None) -> int:
     docs = ensure_docs(docs)
     specs, problems = load_specs(docs, scope)
     for p in problems:
@@ -372,7 +399,7 @@ def cmd_rebuild(docs: Path, issue_url: str, scope: str | None = None) -> int:
     # than the exact string so an index written by an older version still round-trips.
     header, _ = split_index(index)
     index.write_text(
-        f"{header}\n{GENERATED_MARKER}\n\n{index_body(specs, issue_url)}\n", encoding="utf-8"
+        f"{header}\n{GENERATED_MARKER}\n\n{index_body(specs, links)}\n", encoding="utf-8"
     )
     print(f"{index}: {len(specs)} spec(s) indexed")
     if problems:
@@ -382,13 +409,13 @@ def cmd_rebuild(docs: Path, issue_url: str, scope: str | None = None) -> int:
     return 0
 
 
-def cmd_check(docs: Path, issue_url: str, repo_root: Path | None, scope: str | None = None) -> int:
+def cmd_check(docs: Path, links: IssueLinks, repo_root: Path | None, scope: str | None = None) -> int:
     docs = ensure_docs(docs)
     specs, problems = load_specs(docs, scope)
     known = {s.spec_id for s in specs}
 
     seen: dict[int, Path] = {}
-    foreign = 0
+    foreign: list[str] = []
     for s in specs:
         if s.spec_id in seen:
             problems.append(f"{s.label}: duplicate id ({seen[s.spec_id].name} and {s.path.name})")
@@ -413,9 +440,9 @@ def cmd_check(docs: Path, issue_url: str, repo_root: Path | None, scope: str | N
 
         tracking = s.meta.get("Tracking", "").strip()
         has_tracking = bool(tracking) and tracking.lower() not in EMPTY_VALUES
-        if has_tracking and not ISSUE_REF_RE.match(tracking):
+        if has_tracking and not links.ref_re.match(tracking):
             problems.append(
-                f"{s.label}: Tracking {tracking!r} is not the cross-repo form owner/repo#N"
+                f"{s.label}: Tracking {tracking!r} is not the cross-repo form {links.form}"
             )
         if status in STATUS_REQUIRING_TRACKING and not has_tracking:
             problems.append(f"{s.label}: Status is {status!r} but Tracking is missing")
@@ -424,7 +451,18 @@ def cmd_check(docs: Path, issue_url: str, repo_root: Path | None, scope: str | N
             problems.append(f"{s.label}: Status is Superseded but Superseded-by is missing")
 
         for key in ("Related", "Supersedes", "Superseded-by"):
-            foreign += len(s.foreign_refs(key))
+            for bad in s.malformed_refs(key):
+                problems.append(f"{s.label}: {key} names {bad!r}, which is not a spec id")
+            for ref_id in s.foreign_refs(key):
+                if scope and ANY_REF_RE.fullmatch(ref_id).group(1) is None:
+                    # In a scoped catalog a bare SPEC-NNNN cannot say which catalog it means,
+                    # and read as foreign it skips every check below.
+                    problems.append(
+                        f"{s.label}: {key} names {ref_id}, which has no scope — write "
+                        f"{id_prefix(scope)}NNNN for this catalog"
+                    )
+                else:
+                    foreign.append(f"{s.label}: {key} → {ref_id}")
             for ref in s.refs(key):
                 if ref not in known:
                     problems.append(
@@ -457,14 +495,16 @@ def cmd_check(docs: Path, issue_url: str, repo_root: Path | None, scope: str | N
                     f"{s.label}: Related names {fmt_id(scope, ref)}, which does not name it back"
                 )
 
-    # Another catalog's ids cannot be resolved from here. Counting them keeps a typo in
-    # a scope (SPEC-AUHT-0003) from passing as silently as a reference that was checked.
+    # Another catalog's ids cannot be resolved from here. Listing them keeps a typo in a
+    # scope (SPEC-AUHT-0003) from passing as silently as a reference that was checked.
     if foreign:
         print(
-            f"warning: {foreign} reference(s) to another catalog — existence and reciprocity "
-            "not verified",
+            f"warning: {len(foreign)} reference(s) to another catalog — existence and "
+            "reciprocity not verified:",
             file=sys.stderr,
         )
+        for line in foreign:
+            print(f"  {line}", file=sys.stderr)
 
     # A Components entry that names a path nobody can resolve silently shrinks the
     # candidate filter — the failure this catalog exists to prevent.
@@ -502,7 +542,7 @@ def cmd_check(docs: Path, issue_url: str, repo_root: Path | None, scope: str | N
         _, current = split_index(index)
         if current is None:
             problems.append("index.md has no GENERATED marker — run `rebuild`")
-        elif current.strip() != index_body(specs, issue_url).strip():
+        elif current.strip() != index_body(specs, links).strip():
             problems.append("index.md is out of sync with the specs — run `rebuild`")
 
     for p in problems:
@@ -518,9 +558,11 @@ def cmd_related(
     if exclude:
         # A malformed --exclude that matched nothing would let the spec match itself and
         # sort to the top of the candidates — so it is an error, not a no-op.
-        m = re.fullmatch(rf"{re.escape(id_prefix(scope))}(\d{{4}})", exclude.strip())
+        m = re.fullmatch(rf"(?:{re.escape(id_prefix(scope))})?(\d+)", exclude.strip())
         if not m:
-            raise CatalogError(f"--exclude {exclude!r} is not an id of this catalog ({id_prefix(scope)}NNNN)")
+            raise CatalogError(
+                f"--exclude {exclude!r} is not an id of this catalog ({id_prefix(scope)}NNNN or NNNN)"
+            )
         skip_id = int(m.group(1))
     specs, problems = load_specs(ensure_docs(docs), scope)
     for p in problems:
@@ -638,19 +680,24 @@ def main() -> int:
 
     if args.issue_url and args.host:
         ap.error("--issue-url and --host are alternatives; pass one")
-    issue_url = args.issue_url or (f"https://{args.host}/{{repo}}/issues/{{num}}" if args.host else DEFAULT_ISSUE_URL)
+    if args.issue_url:
+        links = IssueLinks(args.issue_url, nested=True)
+    elif args.host:
+        links = IssueLinks(f"https://{args.host}/{{repo}}/issues/{{num}}")
+    else:
+        links = IssueLinks()
 
     try:
         scope = resolve_scope(ensure_docs(args.docs), args.scope)
         if args.cmd == "next-id":
             return cmd_next_id(args.docs, scope)
         if args.cmd == "rebuild":
-            return cmd_rebuild(args.docs, issue_url, scope)
+            return cmd_rebuild(args.docs, links, scope)
         if args.cmd == "check":
             root = None
             if not getattr(args, "no_path_check", False):
                 root = args.repo_root if getattr(args, "repo_root", None) else args.docs.resolve().parent.parent
-            return cmd_check(args.docs, issue_url, root, scope)
+            return cmd_check(args.docs, links, root, scope)
         if args.cmd == "related":
             return cmd_related(
                 args.docs, args.areas.split(","), args.components.split(","), args.exclude, scope

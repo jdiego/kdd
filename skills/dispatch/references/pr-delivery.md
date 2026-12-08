@@ -70,7 +70,7 @@ failure this section exists to prevent, arriving through a door the body cannot 
 Check the two lists against each other before handing off:
 
 ```bash
-git log <base>..HEAD --format='%H %s%n%b' | grep -niE '(clos|fix|resolv)(e[sd]?)? +[A-Za-z0-9_.-]*/?[A-Za-z0-9_.-]*#[0-9]+'
+git log <base>..HEAD --format='%H %s%n%b' | grep -niE '(clos|fix|resolv|implement)(e[sd]?|ing|s)? +(https?://[^ ]*/issues/[0-9]+|[^ ]*#[0-9]+)'
 ```
 
 Every issue that appears there will close. If one of them is not in your `Closes` list, the branch
