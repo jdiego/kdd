@@ -67,12 +67,18 @@ directory, wherever the agent installed it.
 
 ## Evidence
 
-> **Running the eval suite costs usage:** about US$ 1.70 per case in the runner's estimate, around
-> US$ 30 for a full run. See [`evals/README.md`](evals/README.md) before running it.
-
-Measured with `claude plugin eval` fixtures whose ground truth comes from the text of the specs and
+The skills were developed against 17 cases whose ground truth comes from the text of the specs and
 the code, not from the behavior expected of the agent. Cases where the correct answer is *proceed*
 exist deliberately: without them, a skill that always stops scores perfectly.
+
+**What this repository can rerun today is one of them.** The cases are being ported to
+`claude plugin eval`, and so far only `catalog-conflict` is in [`evals/`](evals/): it scores 1.00
+with the plugin and 0.67 without, three runs each. The other 16 were measured with a hand-built
+harness during development; those results are not in this repository and cannot be rerun from it
+yet.
+
+> **Running a case costs usage:** about US$ 1.70 per case in the runner's estimate — six agent
+> runs plus a judge. See [`evals/README.md`](evals/README.md) before running it.
 
 ## License
 
