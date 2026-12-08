@@ -10,7 +10,7 @@
     {
       "name": "kdd",
       "description": "Turns an idea, RFC, discussion or undocumented behavior into an approved repository spec, then takes that spec through catalog, conflict reconciliation, a tracking + child issue graph in the project's issue tracker, durable docs and the PR body.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "./",
       "category": "development",
       "author": { "name": "Diego Saraiva", "email": "diegosaraiva@gmail.com" },
