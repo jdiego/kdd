@@ -8,6 +8,28 @@ plugin; the delta is what the skills add.
 evals/run.sh --case catalog-conflict -j 3
 ```
 
+## Running it costs usage
+
+**Each case is six full agent runs** — three with the plugin, three without — plus a judge model
+for every `llm` grader. Measured on `catalog-conflict`: about **US$ 1.70 per case** in the runner's
+own cost estimate (three runs: 1.71, 1.73, 1.69), two to three minutes with `-j 3`. A full suite of
+17 cases of that size would be around **US$ 30 per complete run**.
+
+What that number means depends on how you authenticate:
+
+- **With a Claude subscription token** (`claude setup-token`), it is drawn from your plan's usage
+  limits, the same pool as normal Claude Code use — not billed per token. If your account has extra
+  usage enabled, whatever goes past the plan limit may be charged.
+- **With an API key**, it is billed at API prices.
+
+Ways to spend less:
+
+- `--case <name>` runs one case instead of the suite.
+- `--runs 1` for a quick check; three runs are what make a score worth trusting.
+- `--max-cost-usd <n>` sets a hard ceiling and stops with partial results when hit.
+- `--ablation none` skips the without-plugin arm and halves the cost — but then there is no delta,
+  which is the number that says what the skills add.
+
 ## How the runner actually grades — measured, not assumed
 
 Three things that are not obvious from the schema, each learned from a grader that scored the

@@ -67,6 +67,9 @@ directory, wherever the agent installed it.
 
 ## Evidence
 
+> **Running the eval suite costs usage:** about US$ 1.70 per case in the runner's estimate, around
+> US$ 30 for a full run. See [`evals/README.md`](evals/README.md) before running it.
+
 Measured with `claude plugin eval` fixtures whose ground truth comes from the text of the specs and
 the code, not from the behavior expected of the agent. Cases where the correct answer is *proceed*
 exist deliberately: without them, a skill that always stops scores perfectly.
