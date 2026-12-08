@@ -22,7 +22,8 @@ receives makes the guess look decided.
 Where specs live, what shape they take, and what language they are written in are per-project.
 Find them in this order, stopping at the first that answers:
 
-1. The repo's `CLAUDE.md` / `AGENTS.md`, including any project configuration it points at.
+1. The repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or whichever file its agents read),
+   including any project configuration it points at.
 2. Existing specs in the repository — read two. They are the convention, whatever a document says.
 3. Ask.
 

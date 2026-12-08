@@ -207,11 +207,7 @@ If yes it is the spec's. If it only tells you how to build it once, it is the pl
 
 **The script lives in this skill's directory, not in the target repository.** `python3
 scripts/spec_index.py` run from the repo root will not find it. Resolve the absolute path once
-per session and reuse it:
-
-```bash
-KDD=$(find ~/.claude/skills ~/.claude/plugins .claude/skills -path '*/scripts/spec_index.py' 2>/dev/null | head -1)
-```
+per session as `SKILL.md` says ("The catalog script") and reuse it.
 
 ```bash
 # Next available id (zero-padded, e.g. 0043)
