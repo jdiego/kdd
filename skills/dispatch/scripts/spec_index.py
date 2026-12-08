@@ -2,7 +2,8 @@
 """Catalog helper for Knowledge-Driven Delivery specs.
 
 Specs live at docs/specs/SPEC-NNNN-<slug>.md with a plain-Markdown metadata block
-directly under the title:
+directly under the title. A repository with several catalogs (one per module, say) gives
+each a scope, and its ids become SPEC-<SCOPE>-NNNN; see --scope.
 
     # SPEC-0042 — Soft shutdown
 
@@ -29,6 +30,11 @@ Concurrency note: `next-id` reads the highest id and adds one. Two people alloca
 the same moment get the same number, and no lock here would help across machines. The
 safety net is downstream — both specs land in git and `check` fails on the duplicate id.
 That only works if `check` actually runs, which is the argument for wiring it into CI.
+
+Scopes: a catalog is either unscoped (SPEC-0042) or scoped (SPEC-AUTH-0042), never both.
+The scope is read from the catalog's own filenames, so --scope is needed only to start a
+scoped catalog; a --scope that disagrees with the files, or a catalog that mixes forms, is
+an error in every subcommand. References to another catalog's ids are counted, not verified.
 
 No third-party dependencies: this runs anywhere python3 does.
 """
@@ -63,12 +69,58 @@ STATUS_REQUIRING_TRACKING = ("In delivery", "Delivered")
 
 EMPTY_VALUES = {"", "none", "n/a", "-", "—", "tbd", "todo", "pending"}
 
-SPEC_FILE_RE = re.compile(r"^SPEC-(\d{4})-.+\.md$")
-TITLE_RE = re.compile(r"^#\s+SPEC-(\d{4})\s*[—\-–]\s*(.+?)\s*$")
+# A catalog is either unscoped (SPEC-0042) or scoped (SPEC-AUTH-0042), never both. The
+# scope lets several catalogs live in one repository without two specs answering to the
+# same id. It must start with a letter and carry no hyphen, or filenames stop parsing.
+SCOPE_RE = re.compile(r"^[A-Z][A-Z0-9]*$")
+ANY_FILE_RE = re.compile(r"^SPEC-(?:([A-Z][A-Z0-9]*)-)?(\d{4})-.+\.md$")
+ANY_REF_RE = re.compile(r"SPEC-(?:([A-Z][A-Z0-9]*)-)?(\d{4})")
 META_RE = re.compile(r"^\*\*([A-Za-z][A-Za-z-]*):\*\*\s*(.*?)\s*$")
-SPEC_REF_RE = re.compile(r"SPEC-(\d{4})")
 ISSUE_REF_RE = re.compile(r"^([\w.-]+/[\w.-]+)#(\d+)$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+class CatalogError(Exception):
+    """The catalog cannot be read safely; every subcommand must stop rather than guess."""
+
+
+def id_prefix(scope: str | None) -> str:
+    return f"SPEC-{scope}-" if scope else "SPEC-"
+
+
+def fmt_id(scope: str | None, num: int) -> str:
+    return f"{id_prefix(scope)}{num:04d}"
+
+
+def file_re(scope: str | None) -> re.Pattern[str]:
+    return re.compile(rf"^{re.escape(id_prefix(scope))}(\d{{4}})-.+\.md$")
+
+
+def title_re(scope: str | None) -> re.Pattern[str]:
+    return re.compile(rf"^#\s+{re.escape(id_prefix(scope))}(\d{{4}})\s*[—\-–]\s*(.+?)\s*$")
+
+
+def resolve_scope(docs: Path, given: str | None) -> str | None:
+    """The catalog's scope, read from its own filenames.
+
+    Inferring it means the flag matters only for the first spec of an empty catalog.
+    Trusting the flag instead would let a forgotten `--scope` turn every spec into an
+    unparseable file — and `related` would then report "no candidates" as confidently
+    as a search that actually looked.
+    """
+    found = {m.group(1) for p in docs.glob("SPEC-*.md") if (m := ANY_FILE_RE.match(p.name))}
+    if len(found) > 1:
+        forms = ", ".join(sorted(id_prefix(sc) + "NNNN" for sc in found))
+        raise CatalogError(f"{docs}: specs use more than one id form ({forms}) — one catalog, one form")
+    if found:
+        (inferred,) = found
+        if given is not None and given != inferred:
+            raise CatalogError(
+                f"{docs}: --scope {given} disagrees with the catalog, whose specs are "
+                f"{id_prefix(inferred)}NNNN"
+            )
+        return inferred
+    return given
 
 
 @dataclass
@@ -77,10 +129,11 @@ class Spec:
     spec_id: int
     title: str
     meta: dict[str, str] = field(default_factory=dict)
+    scope: str | None = None
 
     @property
     def label(self) -> str:
-        return f"SPEC-{self.spec_id:04d}"
+        return fmt_id(self.scope, self.spec_id)
 
     def values(self, key: str) -> list[str]:
         """Comma-separated field as a list, with 'None'/empty treated as empty."""
@@ -90,34 +143,49 @@ class Spec:
         return [v.strip() for v in raw.split(",") if v.strip()]
 
     def refs(self, key: str) -> list[int]:
-        return [int(m) for m in SPEC_REF_RE.findall(self.meta.get(key, ""))]
+        """Ids this field names inside this catalog."""
+        return [
+            int(n)
+            for sc, n in ANY_REF_RE.findall(self.meta.get(key, ""))
+            if (sc or None) == self.scope
+        ]
+
+    def foreign_refs(self, key: str) -> list[str]:
+        """Ids this field names in another catalog — not verifiable from here."""
+        return [
+            fmt_id(sc or None, int(n))
+            for sc, n in ANY_REF_RE.findall(self.meta.get(key, ""))
+            if (sc or None) != self.scope
+        ]
 
     def is_blank(self, key: str) -> bool:
         """Present but carrying no information — a key with nothing usable after it."""
         return self.meta.get(key, "").strip().lower() in EMPTY_VALUES
 
 
-def parse_spec(path: Path) -> tuple[Spec | None, list[str]]:
+def parse_spec(path: Path, scope: str | None = None) -> tuple[Spec | None, list[str]]:
     """Parse one spec file. Returns (spec, problems); spec is None when unparseable."""
     problems: list[str] = []
     lines = path.read_text(encoding="utf-8").splitlines()
+    pattern = title_re(scope)
+    form = id_prefix(scope) + "NNNN"
 
     spec_id: int | None = None
     title = ""
     idx = 0
     for i, line in enumerate(lines):
-        m = TITLE_RE.match(line)
+        m = pattern.match(line)
         if m:
             spec_id, title, idx = int(m.group(1)), m.group(2), i + 1
             break
         if line.startswith("# "):
             problems.append(
-                f"{path.name}: title must be '# SPEC-NNNN — Title', found {line.strip()!r}"
+                f"{path.name}: title must be '# {form} — Title', found {line.strip()!r}"
             )
             return None, problems
 
     if spec_id is None:
-        problems.append(f"{path.name}: no '# SPEC-NNNN — Title' heading found")
+        problems.append(f"{path.name}: no '# {form} — Title' heading found")
         return None, problems
 
     meta: dict[str, str] = {}
@@ -134,23 +202,24 @@ def parse_spec(path: Path) -> tuple[Spec | None, list[str]]:
         else:
             break
 
-    return Spec(path=path, spec_id=spec_id, title=title, meta=meta), problems
+    return Spec(path=path, spec_id=spec_id, title=title, meta=meta, scope=scope), problems
 
 
-def load_specs(docs: Path) -> tuple[list[Spec], list[str]]:
+def load_specs(docs: Path, scope: str | None = None) -> tuple[list[Spec], list[str]]:
     """Return (parsed specs, problems). An unparseable file is a problem, not silence."""
     specs: list[Spec] = []
     problems: list[str] = []
+    pattern = file_re(scope)
     for path in sorted(docs.glob("*.md")):
         if path.name == "index.md":
             continue
-        if not SPEC_FILE_RE.match(path.name):
-            problems.append(f"{path.name}: filename must match SPEC-NNNN-<slug>.md")
+        if not pattern.match(path.name):
+            problems.append(f"{path.name}: filename must match {id_prefix(scope)}NNNN-<slug>.md")
             continue
-        spec, errs = parse_spec(path)
+        spec, errs = parse_spec(path, scope)
         problems.extend(errs)
         if spec:
-            if f"SPEC-{spec.spec_id:04d}" not in path.name:
+            if not path.name.startswith(spec.label + "-"):
                 problems.append(
                     f"{path.name}: id in filename disagrees with id in title ({spec.label})"
                 )
@@ -275,8 +344,8 @@ def split_index(index: Path) -> tuple[str, str | None]:
 # --------------------------------------------------------------------------- commands
 
 
-def cmd_next_id(docs: Path) -> int:
-    specs, problems = load_specs(ensure_docs(docs))
+def cmd_next_id(docs: Path, scope: str | None = None) -> int:
+    specs, problems = load_specs(ensure_docs(docs), scope)
     for p in problems:
         print(f"warning: {p}", file=sys.stderr)
     if problems:
@@ -290,9 +359,9 @@ def cmd_next_id(docs: Path) -> int:
     return 0
 
 
-def cmd_rebuild(docs: Path, host: str) -> int:
+def cmd_rebuild(docs: Path, host: str, scope: str | None = None) -> int:
     docs = ensure_docs(docs)
-    specs, problems = load_specs(docs)
+    specs, problems = load_specs(docs, scope)
     for p in problems:
         print(f"warning: {p}", file=sys.stderr)
 
@@ -311,12 +380,13 @@ def cmd_rebuild(docs: Path, host: str) -> int:
     return 0
 
 
-def cmd_check(docs: Path, host: str, repo_root: Path | None) -> int:
+def cmd_check(docs: Path, host: str, repo_root: Path | None, scope: str | None = None) -> int:
     docs = ensure_docs(docs)
-    specs, problems = load_specs(docs)
+    specs, problems = load_specs(docs, scope)
     known = {s.spec_id for s in specs}
 
     seen: dict[int, Path] = {}
+    foreign = 0
     for s in specs:
         if s.spec_id in seen:
             problems.append(f"{s.label}: duplicate id ({seen[s.spec_id].name} and {s.path.name})")
@@ -352,10 +422,11 @@ def cmd_check(docs: Path, host: str, repo_root: Path | None) -> int:
             problems.append(f"{s.label}: Status is Superseded but Superseded-by is missing")
 
         for key in ("Related", "Supersedes", "Superseded-by"):
+            foreign += len(s.foreign_refs(key))
             for ref in s.refs(key):
                 if ref not in known:
                     problems.append(
-                        f"{s.label}: {key} points at SPEC-{ref:04d}, which does not exist"
+                        f"{s.label}: {key} points at {fmt_id(scope, ref)}, which does not exist"
                     )
                 elif ref == s.spec_id:
                     problems.append(f"{s.label}: {key} points at itself")
@@ -369,11 +440,11 @@ def cmd_check(docs: Path, host: str, repo_root: Path | None) -> int:
                 continue
             if s.spec_id not in other.refs("Superseded-by"):
                 problems.append(
-                    f"SPEC-{ref:04d}: superseded by {s.label} but its Superseded-by does not say so"
+                    f"{fmt_id(scope, ref)}: superseded by {s.label} but its Superseded-by does not say so"
                 )
             if other.meta.get("Status", "").strip() != "Superseded":
                 problems.append(
-                    f"SPEC-{ref:04d}: superseded by {s.label} but its Status is not 'Superseded'"
+                    f"{fmt_id(scope, ref)}: superseded by {s.label} but its Status is not 'Superseded'"
                 )
         # Related is symmetric too: navigation has to work from both ends, or the
         # candidate filter finds the pair from one direction and misses it from the other.
@@ -381,8 +452,17 @@ def cmd_check(docs: Path, host: str, repo_root: Path | None) -> int:
             other = by_id.get(ref)
             if other and s.spec_id not in other.refs("Related"):
                 problems.append(
-                    f"{s.label}: Related names SPEC-{ref:04d}, which does not name it back"
+                    f"{s.label}: Related names {fmt_id(scope, ref)}, which does not name it back"
                 )
+
+    # Another catalog's ids cannot be resolved from here. Counting them keeps a typo in
+    # a scope (SPEC-AUHT-0003) from passing as silently as a reference that was checked.
+    if foreign:
+        print(
+            f"warning: {foreign} reference(s) to another catalog — existence and reciprocity "
+            "not verified",
+            file=sys.stderr,
+        )
 
     # A Components entry that names a path nobody can resolve silently shrinks the
     # candidate filter — the failure this catalog exists to prevent.
@@ -429,8 +509,18 @@ def cmd_check(docs: Path, host: str, repo_root: Path | None) -> int:
     return 1 if problems else 0
 
 
-def cmd_related(docs: Path, areas: list[str], components: list[str], exclude: str | None) -> int:
-    specs, problems = load_specs(ensure_docs(docs))
+def cmd_related(
+    docs: Path, areas: list[str], components: list[str], exclude: str | None, scope: str | None = None
+) -> int:
+    skip_id = None
+    if exclude:
+        # A malformed --exclude that matched nothing would let the spec match itself and
+        # sort to the top of the candidates — so it is an error, not a no-op.
+        m = re.fullmatch(rf"{re.escape(id_prefix(scope))}(\d{{4}})", exclude.strip())
+        if not m:
+            raise CatalogError(f"--exclude {exclude!r} is not an id of this catalog ({id_prefix(scope)}NNNN)")
+        skip_id = int(m.group(1))
+    specs, problems = load_specs(ensure_docs(docs), scope)
     for p in problems:
         print(f"warning: {p}", file=sys.stderr)
     if problems:
@@ -440,7 +530,6 @@ def cmd_related(docs: Path, areas: list[str], components: list[str], exclude: st
         )
     wanted_a = {a.strip().lower() for a in areas if a.strip()}
     wanted_c = {c.strip().lower() for c in components if c.strip()}
-    skip_id = int(exclude.replace("SPEC-", "")) if exclude else None
 
     matches: list[tuple[Spec, list[str]]] = []
     for s in specs:
@@ -463,6 +552,14 @@ def cmd_related(docs: Path, areas: list[str], components: list[str], exclude: st
         print(f"  {s.path}")
         print(f"  matched on: {', '.join(hits)}\n")
     return 0
+
+
+def scope_arg(raw: str) -> str:
+    if not SCOPE_RE.match(raw):
+        raise argparse.ArgumentTypeError(
+            f"{raw!r}: a scope is uppercase letters and digits, starting with a letter (e.g. AUTH)"
+        )
+    return raw
 
 
 def main() -> int:
@@ -489,6 +586,13 @@ def main() -> int:
         action="store_true",
         help="skip verifying that Components paths exist",
     )
+    ap.add_argument(
+        "--scope",
+        default=None,
+        type=scope_arg,
+        help="id scope for this catalog, e.g. AUTH for SPEC-AUTH-NNNN (default: read from the "
+             "catalog's filenames; needed only for the first spec of a scoped catalog)",
+    )
 
     # Accept --docs/--host on either side of the subcommand. Both orders read naturally,
     # and being strict here only buys a usage error on the first try and a retry on the
@@ -499,6 +603,7 @@ def main() -> int:
     common.add_argument("--repo-root", default=argparse.SUPPRESS, type=Path, help="repo root")
     common.add_argument("--no-path-check", action="store_true", default=argparse.SUPPRESS,
                         help="skip Components path verification")
+    common.add_argument("--scope", default=argparse.SUPPRESS, type=scope_arg, help="id scope")
 
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -515,19 +620,24 @@ def main() -> int:
 
     args = ap.parse_args()
 
-    if args.cmd == "next-id":
-        return cmd_next_id(args.docs)
-    if args.cmd == "rebuild":
-        return cmd_rebuild(args.docs, args.host)
-    if args.cmd == "check":
-        root = None
-        if not getattr(args, "no_path_check", False):
-            root = args.repo_root if getattr(args, "repo_root", None) else args.docs.resolve().parent.parent
-        return cmd_check(args.docs, args.host, root)
-    if args.cmd == "related":
-        return cmd_related(
-            args.docs, args.areas.split(","), args.components.split(","), args.exclude
-        )
+    try:
+        scope = resolve_scope(ensure_docs(args.docs), args.scope)
+        if args.cmd == "next-id":
+            return cmd_next_id(args.docs, scope)
+        if args.cmd == "rebuild":
+            return cmd_rebuild(args.docs, args.host, scope)
+        if args.cmd == "check":
+            root = None
+            if not getattr(args, "no_path_check", False):
+                root = args.repo_root if getattr(args, "repo_root", None) else args.docs.resolve().parent.parent
+            return cmd_check(args.docs, args.host, root, scope)
+        if args.cmd == "related":
+            return cmd_related(
+                args.docs, args.areas.split(","), args.components.split(","), args.exclude, scope
+            )
+    except CatalogError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
     return 2
 
 

@@ -123,6 +123,11 @@ taxonomy purely to dodge the one question worth asking.
 
 `2026-07-22-motor-cascata-cross-model-design.md` → `SPEC-0042-motor-cascata-cross-model.md`
 
+**A repository with more than one catalog gives each one a scope** (`SPEC-AUTH-0042`, uppercase
+letters and digits). Unscoped numbering restarts per catalog, so two specs would share an id and a
+`Related: SPEC-0003` would no longer say which one it means. Where the project keeps its catalogs
+and how a scope is named is project configuration. A catalog is all scoped or all unscoped.
+
 Always `git mv`. The spec's revision history — what changed between draft and approval — is part
 of the knowledge.
 
@@ -229,7 +234,17 @@ python3 "$KDD" --docs docs/specs related \
 
 # GitHub Enterprise: generated tracker links use --host
 python3 "$KDD" --docs docs/specs --host ghe.example.com rebuild
+
+# Start a scoped catalog: ids become SPEC-AUTH-NNNN. Later runs read the scope from the files
+python3 "$KDD" --docs auth/docs/specs --scope AUTH next-id
 ```
+
+`--scope` is needed only for the first spec of a scoped catalog; after that the script reads it
+from the filenames and stops with an error if a `--scope` disagrees or the catalog mixes forms.
+`next-id` prints only the number either way: the id is `SPEC-<SCOPE>-` plus it. `check` verifies
+references inside its own catalog and only counts the ones to another catalog, so a cross-catalog
+`Related` is not checked for existence or reciprocity. Check those by hand. With the catalog
+outside `docs/specs`, pass `--repo-root` so `Components` resolve from the repository root.
 
 `--docs` and `--host` work on either side of the subcommand — `--docs X rebuild` and
 `rebuild --docs X` are equivalent. `--docs` defaults to `docs/specs` relative to the current
