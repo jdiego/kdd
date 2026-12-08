@@ -13,7 +13,7 @@ How an approved spec becomes a cataloged, findable specification.
 ## Metadata block
 
 Plain Markdown key/value lines directly under the title. No YAML frontmatter: it renders as
-noise on GitHub, and a spec nobody can read comfortably is a spec nobody reads.
+noise in rendered Markdown, and a spec nobody can read comfortably is a spec nobody reads.
 
 ```markdown
 # SPEC-0042 — Soft shutdown
@@ -143,7 +143,7 @@ without opening forty files.
 
 | ID | Title | Status | Areas | Components | Tracking |
 |---|---|---|---|---|---|
-| [SPEC-0042](SPEC-0042-soft-shutdown.md) | Soft shutdown | In delivery | maintenance | services/scheduler | [#312](https://github.com/owner/tracker/issues/312) |
+| [SPEC-0042](SPEC-0042-soft-shutdown.md) | Soft shutdown | In delivery | maintenance | services/scheduler | [#312](https://tracker.example.com/owner/tracker/issues/312) |
 ```
 
 Anything above the generated marker is hand-written and preserved — a good place for an area
@@ -232,8 +232,8 @@ python3 "$KDD" --docs docs/specs related \
 python3 "$KDD" --docs docs/specs related \
     --areas maintenance --components celery --exclude SPEC-0042
 
-# GitHub Enterprise: generated tracker links use --host
-python3 "$KDD" --docs docs/specs --host ghe.example.com rebuild
+# Tracker links in the index: a template with {repo} and {num}
+python3 "$KDD" --docs docs/specs --issue-url 'https://gitlab.example.com/{repo}/-/issues/{num}' rebuild
 
 # Start a scoped catalog: ids become SPEC-AUTH-NNNN. Later runs read the scope from the files
 python3 "$KDD" --docs auth/docs/specs --scope AUTH next-id
@@ -246,9 +246,15 @@ references inside its own catalog and only counts the ones to another catalog, s
 `Related` is not checked for existence or reciprocity. Check those by hand. With the catalog
 outside `docs/specs`, pass `--repo-root` so `Components` resolve from the repository root.
 
-`--docs` and `--host` work on either side of the subcommand — `--docs X rebuild` and
+Pass the same `--issue-url` to every `rebuild` and `check`: `check` compares the index with one
+regenerated from its own template, so two templates read as drift. Without `--issue-url` the links
+use the `https://github.com/{repo}/issues/{num}` form, which is what older indexes hold;
+`--host <host>` is the older shorthand for that form on another host. `Tracking` accepts nested
+groups (`group/subgroup/project#N`).
+
+`--docs` and `--issue-url` work on either side of the subcommand — `--docs X rebuild` and
 `rebuild --docs X` are equivalent. `--docs` defaults to `docs/specs` relative to the current
-directory; `--host` defaults to `github.com`. `--exclude` belongs to `related` only. All
+directory. `--exclude` belongs to `related` only. All
 subcommands create the directory and a starter `index.md` if missing, so the first spec in a repo
 needs no setup.
 

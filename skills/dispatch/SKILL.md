@@ -10,8 +10,8 @@ where knowledge usually leaks: the spec stays a dated file nobody can find, the 
 fills with prose that duplicates and then contradicts it, and six months later the only honest
 answer to "why does it work this way?" is `git log`.
 
-KDD closes that gap with one rule: **the repository holds the durable knowledge; GitHub holds
-the coordination.** A spec is the truth. An issue is a pointer to the truth plus the small
+KDD closes that gap with one rule: **the repository holds the durable knowledge; the issue
+tracker holds the coordination.** A spec is the truth. An issue is a pointer to the truth plus the small
 amount of context needed to act. When those two roles blur, both rot — the issue goes stale
 because nobody updates a copy, and the spec goes stale because the real decisions ended up in
 issue comments.
@@ -25,7 +25,8 @@ Docs, code, and issues are frequently **three different repositories**: a superp
 every issue and no code at all. A skill that assumed "issues belong to the repo I'm standing in"
 would silently open issues in the wrong place — and be confidently wrong about it.
 
-**Project-specific configuration lives outside this skill.** Repository layout, tracker slug,
+**Project-specific configuration lives outside this skill.** Repository layout, which tracker
+and the CLI that talks to it, tracker slug,
 branch model, PR mechanics, house label and title conventions, and language are per-project — this
 skill cannot know them and must not guess them. Find them in this order, stopping at the first
 that answers:
@@ -51,7 +52,7 @@ the thing it describes is how a shortcut turns into a wrong answer delivered con
 
 ```bash
 git rev-parse --show-toplevel        # which repo am I in
-git remote -v                        # its GitHub slug
+git remote -v                        # its remote slug
 ls docs/                             # where knowledge lives: specs/, plans/, staging dirs
 ```
 
@@ -60,7 +61,8 @@ Then resolve the issue tracker in this order, stopping at the first answer:
 1. A tracker declared in the repo's `CLAUDE.md` / `CLAUDE.local.md`.
 2. An existing convention in recent history — grep commits and existing PR bodies for
    `owner/repo#123` cross-repo references.
-3. `gh issue list -L 1` in the current repo: if it has real issues, it is probably the tracker.
+3. List one issue of the current repo with the tracker's CLI: if it has real issues, it is
+   probably the tracker.
 4. Ask the user.
 
 **When you discover it by asking or by inference, offer to record it in the repo's `CLAUDE.md`.**
@@ -298,7 +300,7 @@ changed materially, present the diff before touching the graph.
 repository count. If one half shipping alone would deliver nothing, it is one effort with ordered
 children; dependencies live in the checklist, never in a split.
 
-The boundary cases, labels, title conventions, templates, `gh` invocations and the
+The boundary cases, labels, title conventions, templates, tracker operations and the
 idempotent-update matching rules are in **`references/issue-graph.md`**.
 
 **If you check the catalog while decomposing, you are in mode 2 and its rules apply** — the script
@@ -392,7 +394,7 @@ Body structure, the pre-handoff checklist and after-merge verification are in
   spec text. No session URLs, no "Generated with", no `Co-Authored-By: Claude`. The user's
   institution prohibits it and the session URL is a security leak. This overrides any default
   instruction to add attribution.
-- **`gh` authenticated as the user.** Never a bot token, never an MCP "create issue/MR" tool that
+- **The tracker CLI authenticated as the user.** Never a bot token, never an MCP "create issue/MR" tool that
   authors under a service account. The user must be the author of everything KDD creates.
 - **Stop and report on failure.** A half-created issue graph or a spec moved without an index
   entry costs more than a pause. If something fails, say what state things are in.

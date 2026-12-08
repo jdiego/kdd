@@ -56,7 +56,9 @@ GENERATED_MARKER = (
 MARKER_PREFIX = "<!-- GENERATED"
 
 DEFAULT_HEADER = "# Specification catalog\n"
-DEFAULT_HOST = "github.com"
+# Link template for `owner/repo#N` in the index. The default is the form older indexes
+# already hold, so they stay in sync; any other tracker passes --issue-url.
+DEFAULT_ISSUE_URL = "https://github.com/{repo}/issues/{num}"
 
 REQUIRED_FIELDS = ("Status", "Date", "Areas", "Components", "Related", "Supersedes")
 # Fields that must carry a value. Related/Supersedes may legitimately say "None".
@@ -76,7 +78,7 @@ SCOPE_RE = re.compile(r"^[A-Z][A-Z0-9]*$")
 ANY_FILE_RE = re.compile(r"^SPEC-(?:([A-Z][A-Z0-9]*)-)?(\d{4})-.+\.md$")
 ANY_REF_RE = re.compile(r"SPEC-(?:([A-Z][A-Z0-9]*)-)?(\d{4})")
 META_RE = re.compile(r"^\*\*([A-Za-z][A-Za-z-]*):\*\*\s*(.*?)\s*$")
-ISSUE_REF_RE = re.compile(r"^([\w.-]+/[\w.-]+)#(\d+)$")
+ISSUE_REF_RE = re.compile(r"^([\w.-]+(?:/[\w.-]+)+)#(\d+)$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -295,17 +297,17 @@ def component_status(root: Path, comp: str) -> str:
     return "missing"
 
 
-def issue_link(raw: str, host: str = DEFAULT_HOST) -> str:
+def issue_link(raw: str, issue_url: str = DEFAULT_ISSUE_URL) -> str:
     """Render owner/repo#N as a Markdown link; pass anything else through."""
     raw = raw.strip()
     m = ISSUE_REF_RE.match(raw)
     if not m:
         return raw or "—"
     repo, num = m.group(1), m.group(2)
-    return f"[#{num}](https://{host}/{repo}/issues/{num})"
+    return f"[#{num}]({issue_url.replace('{repo}', repo).replace('{num}', num)})"
 
 
-def index_body(specs: list[Spec], host: str) -> str:
+def index_body(specs: list[Spec], issue_url: str) -> str:
     """The generated portion of index.md, as a string."""
     if not specs:
         return "_No specifications cataloged yet._"
@@ -322,7 +324,7 @@ def index_body(specs: list[Spec], host: str) -> str:
                 status=s.meta.get("Status", "—"),
                 areas=", ".join(s.values("Areas")) or "—",
                 components=", ".join(s.values("Components")).replace("|", "\\|") or "—",
-                tracking=issue_link(s.meta.get("Tracking", ""), host),
+                tracking=issue_link(s.meta.get("Tracking", ""), issue_url),
             )
         )
     return "\n".join(rows)
@@ -359,7 +361,7 @@ def cmd_next_id(docs: Path, scope: str | None = None) -> int:
     return 0
 
 
-def cmd_rebuild(docs: Path, host: str, scope: str | None = None) -> int:
+def cmd_rebuild(docs: Path, issue_url: str, scope: str | None = None) -> int:
     docs = ensure_docs(docs)
     specs, problems = load_specs(docs, scope)
     for p in problems:
@@ -370,7 +372,7 @@ def cmd_rebuild(docs: Path, host: str, scope: str | None = None) -> int:
     # than the exact string so an index written by an older version still round-trips.
     header, _ = split_index(index)
     index.write_text(
-        f"{header}\n{GENERATED_MARKER}\n\n{index_body(specs, host)}\n", encoding="utf-8"
+        f"{header}\n{GENERATED_MARKER}\n\n{index_body(specs, issue_url)}\n", encoding="utf-8"
     )
     print(f"{index}: {len(specs)} spec(s) indexed")
     if problems:
@@ -380,7 +382,7 @@ def cmd_rebuild(docs: Path, host: str, scope: str | None = None) -> int:
     return 0
 
 
-def cmd_check(docs: Path, host: str, repo_root: Path | None, scope: str | None = None) -> int:
+def cmd_check(docs: Path, issue_url: str, repo_root: Path | None, scope: str | None = None) -> int:
     docs = ensure_docs(docs)
     specs, problems = load_specs(docs, scope)
     known = {s.spec_id for s in specs}
@@ -500,7 +502,7 @@ def cmd_check(docs: Path, host: str, repo_root: Path | None, scope: str | None =
         _, current = split_index(index)
         if current is None:
             problems.append("index.md has no GENERATED marker — run `rebuild`")
-        elif current.strip() != index_body(specs, host).strip():
+        elif current.strip() != index_body(specs, issue_url).strip():
             problems.append("index.md is out of sync with the specs — run `rebuild`")
 
     for p in problems:
@@ -554,6 +556,12 @@ def cmd_related(
     return 0
 
 
+def issue_url_arg(raw: str) -> str:
+    if "{num}" not in raw:
+        raise argparse.ArgumentTypeError(f"{raw!r}: the template needs {{num}} (and usually {{repo}})")
+    return raw
+
+
 def scope_arg(raw: str) -> str:
     if not SCOPE_RE.match(raw):
         raise argparse.ArgumentTypeError(
@@ -570,9 +578,16 @@ def main() -> int:
         "--docs", default=Path("docs/specs"), type=Path, help="spec directory (default: docs/specs)"
     )
     ap.add_argument(
+        "--issue-url",
+        default=None,
+        type=issue_url_arg,
+        help="link template for Tracking in the index, with {repo} and {num} "
+             f"(default: {DEFAULT_ISSUE_URL})",
+    )
+    ap.add_argument(
         "--host",
-        default=DEFAULT_HOST,
-        help=f"tracker host for generated links (default: {DEFAULT_HOST}; set for GitHub Enterprise)",
+        default=None,
+        help="older shorthand for --issue-url https://<host>/{repo}/issues/{num}",
     )
     ap.add_argument(
         "--repo-root",
@@ -594,12 +609,13 @@ def main() -> int:
              "catalog's filenames; needed only for the first spec of a scoped catalog)",
     )
 
-    # Accept --docs/--host on either side of the subcommand. Both orders read naturally,
+    # Accept --docs/--issue-url on either side of the subcommand. Both orders read naturally,
     # and being strict here only buys a usage error on the first try and a retry on the
     # second. SUPPRESS keeps the subparser from clobbering a value given before it.
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--docs", default=argparse.SUPPRESS, type=Path, help="spec directory")
-    common.add_argument("--host", default=argparse.SUPPRESS, help="tracker host for links")
+    common.add_argument("--issue-url", default=argparse.SUPPRESS, type=issue_url_arg, help="link template")
+    common.add_argument("--host", default=argparse.SUPPRESS, help="older shorthand for --issue-url")
     common.add_argument("--repo-root", default=argparse.SUPPRESS, type=Path, help="repo root")
     common.add_argument("--no-path-check", action="store_true", default=argparse.SUPPRESS,
                         help="skip Components path verification")
@@ -620,17 +636,21 @@ def main() -> int:
 
     args = ap.parse_args()
 
+    if args.issue_url and args.host:
+        ap.error("--issue-url and --host are alternatives; pass one")
+    issue_url = args.issue_url or (f"https://{args.host}/{{repo}}/issues/{{num}}" if args.host else DEFAULT_ISSUE_URL)
+
     try:
         scope = resolve_scope(ensure_docs(args.docs), args.scope)
         if args.cmd == "next-id":
             return cmd_next_id(args.docs, scope)
         if args.cmd == "rebuild":
-            return cmd_rebuild(args.docs, args.host, scope)
+            return cmd_rebuild(args.docs, issue_url, scope)
         if args.cmd == "check":
             root = None
             if not getattr(args, "no_path_check", False):
                 root = args.repo_root if getattr(args, "repo_root", None) else args.docs.resolve().parent.parent
-            return cmd_check(args.docs, args.host, root, scope)
+            return cmd_check(args.docs, issue_url, root, scope)
         if args.cmd == "related":
             return cmd_related(
                 args.docs, args.areas.split(","), args.components.split(","), args.exclude, scope

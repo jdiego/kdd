@@ -103,5 +103,40 @@ class ScopedCatalog(unittest.TestCase):
         self.assertIn("--exclude", res.stderr)
 
 
+class IssueLinks(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.docs = Path(self._tmp.name) / "specs"
+        self.docs.mkdir()
+        text = spec("SPEC-0001").replace("**Status:** Approved", "**Status:** In delivery")
+        (self.docs / "SPEC-0001-painel.md").write_text(
+            text.replace("\n\n---", "\n**Tracking:** cosinf/suap/sub#42\n\n---"), encoding="utf-8"
+        )
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def run_script(self, *args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), "--docs", str(self.docs), "--no-path-check", *args],
+            capture_output=True,
+            text=True,
+        )
+
+    def test_template_renders_nested_group(self) -> None:
+        url = "https://gitlab.example.com/{repo}/-/issues/{num}"
+        self.run_script("--issue-url", url, "rebuild")
+        self.assertIn(
+            "[#42](https://gitlab.example.com/cosinf/suap/sub/-/issues/42)",
+            (self.docs / "index.md").read_text(),
+        )
+        self.assertEqual(self.run_script("--issue-url", url, "check").returncode, 0)
+        # Another template reads as drift: the index was built with a different one.
+        self.assertIn("out of sync", self.run_script("check").stdout)
+
+    def test_template_needs_num(self) -> None:
+        self.assertNotEqual(self.run_script("--issue-url", "https://x/{repo}", "rebuild").returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,8 +2,8 @@
 
 Closing the loop: the PR is where knowledge either gets updated or quietly diverges from the code.
 
-KDD produces the **body**. Opening the PR — branch targeting, local verification, push,
-`gh pr create` — is project configuration. If the project has a skill or documented procedure
+KDD produces the **body**. Opening the PR (a merge request, on some trackers) — branch targeting,
+local verification, push, the create command — is project configuration. If the project has a skill or documented procedure
 that owns it, hand off to that instead of reimplementing the logic here.
 
 - [Body structure](#body-structure)
@@ -117,7 +117,7 @@ downstream treats a closed issue as settled.
 **A second reader's findings belong on the PR, not in a conversation.** Reviewing with fresh
 context — another session, a subagent, a colleague — is worth doing precisely because whoever wrote
 the code cannot see what they assumed. That value survives only if the findings land as review
-comments on the pushed branch (`gh pr review`), attached to the lines, visible to everyone, still
+comments on the pushed branch, attached to the lines, visible to everyone, still
 there next week. A divergence reported back through chat has to be re-typed by the author to exist
 at all, and what gets re-typed is what the author already agreed with.
 
@@ -157,7 +157,7 @@ Then hand off to open it.
   across both repos; verify once per repo pair rather than assuming it worked, and if it did not,
   close them manually and note the limitation in the repo's `CLAUDE.md` so the next PR does not
   rediscover it.
-- Update the tracking issue's checklist if GitHub did not.
+- Update the tracking issue's checklist if the tracker did not.
 - If this PR completed the effort, close the tracking issue with a short summary of what shipped
   and what was deferred, and set the spec to `**Status:** Delivered`.
 

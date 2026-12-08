@@ -58,22 +58,21 @@ in `<tracker>`" — so later runs stop re-asking about labels that are already t
 fact, not as a standing permission: a line like "no need to ask before creating `kdd:*` labels"
 reads as authorization to mint *new* ones, which is the thing the gate exists to prevent.
 
-Once approved, create them idempotently. `gh label create` fails if the label exists, which is
+Once approved, create them idempotently with the tracker's CLI: a "label already exists" error is
 harmless here.
+
+| Label | Colour | Description |
+|---|---|---|
+| `kdd:tracking` | `0E8A16` | KDD: anchor for a delivery effort |
+| `kdd:delivery` | `1D76DB` | KDD: executable slice of an effort |
+| `kdd:follow-up` | `FBCA04` | KDD: deliberately deferred work |
+| `kdd:decision-needed` | `D93F0B` | KDD: blocked on a human decision |
 
 **Write the four calls out literally — do not refactor them into a loop over a delimited
 string.** The label names contain a colon, so the obvious compression
 (`for l in "kdd:tracking:0E8A16:desc"; do IFS=: read -r name color desc; ...`) splits in the
 wrong place and silently produces a label named `kdd` with `tracking` as its colour. This has
-actually happened. Four near-identical lines are the cheaper mistake:
-
-```bash
-TRACKER=<owner>/<tracker>
-gh label create "kdd:tracking"        -R "$TRACKER" -c "0E8A16" -d "KDD: anchor for a delivery effort" 2>/dev/null || true
-gh label create "kdd:delivery"        -R "$TRACKER" -c "1D76DB" -d "KDD: executable slice of an effort" 2>/dev/null || true
-gh label create "kdd:follow-up"       -R "$TRACKER" -c "FBCA04" -d "KDD: deliberately deferred work" 2>/dev/null || true
-gh label create "kdd:decision-needed" -R "$TRACKER" -c "D93F0B" -d "KDD: blocked on a human decision" 2>/dev/null || true
-```
+actually happened. Four near-identical lines are the cheaper mistake.
 
 Apply the tracker's own labels **in addition** — domain, platform, priority, release. KDD labels
 describe the shape of the work; the house labels describe its subject. Both are useful and they do
@@ -83,10 +82,10 @@ not overlap.
 
 Match the tracker's existing convention — count the prefixes on recent issues rather than
 guessing. Child issues should look like their neighbors, because that is what makes them
-scannable in a list of a thousand.
+scannable in a list of a thousand. List the titles of the last 100 issues and count them:
 
 ```bash
-gh issue list -R "$TRACKER" -L 100 --json title --jq '.[].title' | grep -oE '^\[[^]]+\]' | sort | uniq -c | sort -rn
+<titles of the last 100 issues> | grep -oE '^\[[^]]+\]' | sort | uniq -c | sort -rn
 ```
 
 - **Child:** the house task prefix, if one exists.
@@ -295,39 +294,25 @@ that touches it is flagged. After creation each of the three lives in a differen
 sees the set again.
 
 **Stage 2 — create.** Tracking first, then children, then edit the tracking body to include the
-real child numbers:
+real child numbers. Each issue gets its title in the house convention, the KDD label plus the house
+domain label, the user as assignee, and its body:
 
-```bash
-TRACKER=<owner>/<tracker>
+| Issue | Title | Labels |
+|---|---|---|
+| Tracking | `<house tracking prefix> Soft shutdown` | `kdd:tracking`, `<house domain label>` |
+| Child | `<house task prefix> Add terminal-status guard to run()` | `kdd:delivery`, `<house domain label>` |
 
-TRACKING_URL=$(gh issue create -R "$TRACKER" \
-  --title "<house tracking prefix> Soft shutdown" \
-  --label "kdd:tracking" --label "<house domain label>" \
-  --assignee @me \
-  --body-file /tmp/tracking.md)
-
-gh issue create -R "$TRACKER" \
-  --title "<house task prefix> Add terminal-status guard to run()" \
-  --label "kdd:delivery" --label "<house domain label>" \
-  --assignee @me \
-  --body-file /tmp/child-1.md
-```
-
-Use `--body-file`, not `--body` with inline text: shell quoting mangles Markdown, and a mangled
+Pass the body from a file, never as inline text: shell quoting mangles Markdown, and a mangled
 issue body is a silent failure you will not notice until someone reads it.
 
 **Backfill the placeholders in the child bodies too, not only in the tracking checklist.** While
 drafting you do not have the numbers yet, so children reference each other by placeholder — `#A`,
 `#N2`, "the route task". After creation it is obvious to fix the tracking checklist, because you
 are already editing it. The child bodies are the ones that get forgotten, and a dependency reading
-_"must close before #E opens the route"_ names nothing. Sweep them:
+_"must close before #E opens the route"_ names nothing. Sweep them: list the open `kdd:delivery`
+issues and select the ones whose body still matches `#[A-Z]\b|#N[0-9]`.
 
-```bash
-gh issue list -R "$TRACKER" --label kdd:delivery --state open \
-  --json number,body --jq '.[] | select(.body | test("#[A-Z]\\b|#N[0-9]")) | .number'
-```
-
-Anything this returns still carries a placeholder. A dependency nobody can resolve is worse than
+Any issue that matches still carries a placeholder. A dependency nobody can resolve is worse than
 no dependency stated: it looks like the ordering was thought through.
 
 Once the tracking issue exists, write its number back into the spec's `**Tracking:**` field and
@@ -341,19 +326,11 @@ Report the created URLs to the user. Every one.
 Re-running KDD on the same spec must **update**, never recreate. A regenerated issue loses its
 comments, assignees, and cross-references — precisely the coordination value the tracker holds.
 
-Find the existing graph before creating anything:
-
-```bash
-gh issue list -R "$TRACKER" --label "kdd:tracking" --state all \
-  --search "SPEC-0042" --json number,title,body,state
-```
+Find the existing graph before creating anything: search the issues labeled `kdd:tracking`, in
+any state, for the spec id (`SPEC-0042`).
 
 Then list the children **from the tracker, by label** — never from the tracking issue's checklist:
-
-```bash
-gh issue list -R "$TRACKER" --label "kdd:delivery" --state all \
-  --search "SPEC-0042" --json number,title,body,state
-```
+the issues labeled `kdd:delivery`, in any state, that mention the spec id.
 
 **The checklist is the most stale artifact in the graph.** It is edited by hand, it is what people
 forget when they add a child in a hurry, and a child missing from it is invisible to a reader who
@@ -374,7 +351,7 @@ Close a child only when the work itself stopped being needed.
 | Situation | Action |
 |---|---|
 | Child exists, unchanged | Leave it alone |
-| Child exists, scope changed | `gh issue edit` the body. Note what changed in a comment |
+| Child exists, scope changed | Edit the body. Note what changed in a comment |
 | New child needed | Create it, add it to the tracking checklist |
 | Child no longer needed | Close with a comment saying why. Do not delete |
 | Boundary changed | Edit the tracking body |
