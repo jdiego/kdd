@@ -13,7 +13,7 @@ How an approved spec becomes a cataloged, findable specification.
 ## Metadata block
 
 Plain Markdown key/value lines directly under the title. No YAML frontmatter: it renders as
-noise on GitHub, and a spec nobody can read comfortably is a spec nobody reads.
+noise in rendered Markdown, and a spec nobody can read comfortably is a spec nobody reads.
 
 ```markdown
 # SPEC-0042 — Soft shutdown
@@ -123,6 +123,13 @@ taxonomy purely to dodge the one question worth asking.
 
 `2026-07-22-motor-cascata-cross-model-design.md` → `SPEC-0042-motor-cascata-cross-model.md`
 
+**A repository with more than one catalog gives each one a scope** (`SPEC-AUTH-0042`, uppercase
+letters and digits). Unscoped numbering restarts per catalog, so two specs would share an id and a
+`Related: SPEC-0003` would no longer say which one it means. Where the project keeps its catalogs
+and how a scope is named is project configuration. A catalog is all scoped or all unscoped, and
+once there is more than one, every catalog is scoped — the cross-cutting one included. A bare
+`SPEC-0003` inside a scoped catalog cannot say which catalog it means, so `check` rejects it.
+
 Always `git mv`. The spec's revision history — what changed between draft and approval — is part
 of the knowledge.
 
@@ -138,7 +145,7 @@ without opening forty files.
 
 | ID | Title | Status | Areas | Components | Tracking |
 |---|---|---|---|---|---|
-| [SPEC-0042](SPEC-0042-soft-shutdown.md) | Soft shutdown | In delivery | maintenance | services/scheduler | [#312](https://github.com/owner/tracker/issues/312) |
+| [SPEC-0042](SPEC-0042-soft-shutdown.md) | Soft shutdown | In delivery | maintenance | services/scheduler | [#312](https://tracker.example.com/owner/tracker/issues/312) |
 ```
 
 Anything above the generated marker is hand-written and preserved — a good place for an area
@@ -227,13 +234,31 @@ python3 "$KDD" --docs docs/specs related \
 python3 "$KDD" --docs docs/specs related \
     --areas maintenance --components celery --exclude SPEC-0042
 
-# GitHub Enterprise: generated tracker links use --host
-python3 "$KDD" --docs docs/specs --host ghe.example.com rebuild
+# Tracker links in the index: a template with {repo} and {num}
+python3 "$KDD" --docs docs/specs --issue-url 'https://gitlab.example.com/{repo}/-/issues/{num}' rebuild
+
+# Start a scoped catalog: ids become SPEC-AUTH-NNNN. Later runs read the scope from the files
+python3 "$KDD" --docs auth/docs/specs --scope AUTH next-id
 ```
 
-`--docs` and `--host` work on either side of the subcommand — `--docs X rebuild` and
+`--scope` is needed only for the first spec of a scoped catalog; after that the script reads it
+from the filenames and stops with an error if a `--scope` disagrees or the catalog mixes forms.
+`next-id` prints only the number either way: the id is `SPEC-<SCOPE>-` plus it. `check` verifies
+references inside its own catalog and lists the ones to another catalog without checking them, so
+a cross-catalog `Related` is not checked for existence or reciprocity: open each listed spec and
+check it by hand. With the catalog outside `docs/specs`, pass `--repo-root` so `Components`
+resolve from the repository root.
+
+Pass the same `--issue-url` to every `rebuild` and `check`: `check` compares the index with one
+regenerated from its own template, so two templates read as drift. Without `--issue-url` the links
+use the `https://github.com/{repo}/issues/{num}` form, which is what older indexes hold;
+`--host <host>` is the older shorthand for that form on another host. With `--issue-url`,
+`Tracking` also accepts nested groups (`group/subgroup/project#N`); without it, a third path
+segment is a typo and fails `check`.
+
+`--docs` and `--issue-url` work on either side of the subcommand — `--docs X rebuild` and
 `rebuild --docs X` are equivalent. `--docs` defaults to `docs/specs` relative to the current
-directory; `--host` defaults to `github.com`. `--exclude` belongs to `related` only. All
+directory. `--exclude` belongs to `related` only. All
 subcommands create the directory and a starter `index.md` if missing, so the first spec in a repo
 needs no setup.
 
@@ -307,6 +332,12 @@ share an id.
 
 Use `related` for reconciliation rather than reading the index by eye — it is the same filter,
 applied consistently, and it reports how many specs it skipped.
+
+**`related` reads one catalog: the one `--docs` names.** In a repository with several, run it
+against every catalog the spec could touch — its own, the cross-cutting one, and the catalog of
+each module its `Components` reach — and report the candidates and skipped counts per catalog.
+One run reports "no candidates" for a conflict sitting in the next catalog, in the same tone as a
+search that covered it.
 
 ## Reconciliation in practice
 

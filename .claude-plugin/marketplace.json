@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "kdd",
-      "description": "Turns an idea, RFC, discussion or undocumented behavior into an approved repository spec, then takes that spec through catalog, conflict reconciliation, a GitHub tracking + child issue graph, durable docs and the PR body.",
+      "description": "Turns an idea, RFC, discussion or undocumented behavior into an approved repository spec, then takes that spec through catalog, conflict reconciliation, a tracking + child issue graph in the project's issue tracker, durable docs and the PR body.",
       "version": "0.1.0",
       "source": "./",
       "category": "development",

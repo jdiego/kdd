@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "kdd",
   "version": "0.1.0",
-  "description": "Knowledge-Driven Development: turns an idea, RFC, discussion or undocumented behavior into an approved repository spec, then takes that spec through catalog, conflict reconciliation, a GitHub tracking + child issue graph, durable docs and the PR body. The repository holds the knowledge; the tracker holds only coordination.",
+  "description": "Knowledge-Driven Development: turns an idea, RFC, discussion or undocumented behavior into an approved repository spec, then takes that spec through catalog, conflict reconciliation, a tracking + child issue graph in the project's issue tracker, durable docs and the PR body. The repository holds the knowledge; the tracker holds only coordination.",
   "author": {
     "name": "Diego Saraiva",
     "email": "diegosaraiva@gmail.com"
