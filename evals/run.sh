@@ -17,10 +17,30 @@
 # O `--ablation with-without` é o default quando o plugin resolve, e é o braço que
 # eu não conseguia montar à mão: estacionar o plugin no meio de uma sessão não tira
 # as skills da lista de um subagente.
+#
+# 4. A credencial. O agente de cada rodada nasce num HOME isolado e não acha o
+#    login do Claude Code, que no macOS mora no Keychain. Ele precisa de um token
+#    de longa duração (`claude setup-token`). O token é lido do Keychain na hora,
+#    só para o processo do eval — nunca impresso, nunca gravado em arquivo.
+#    Para guardar uma vez:
+#      security add-generic-password -s claude-eval-token -a "$USER" -w
+#
+# --trust-plugin pula a pergunta de confiança da primeira execução: a suíte é
+# nossa, e sem isso a execução não roda sem alguém no teclado.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
+  if ! CLAUDE_CODE_OAUTH_TOKEN="$(security find-generic-password -s claude-eval-token -a "$USER" -w 2>/dev/null)"; then
+    echo "run.sh: sem token. Guarde uma vez com:" >&2
+    echo '  security add-generic-password -s claude-eval-token -a "$USER" -w' >&2
+    exit 1
+  fi
+  export CLAUDE_CODE_OAUTH_TOKEN
+fi
 PATH=".eval-bin:$PATH" exec claude plugin eval \
   --scaffold \
+  --trust-plugin \
   --allow-tools Bash Write Edit \
   --judge-model sonnet \
   --no-publish \

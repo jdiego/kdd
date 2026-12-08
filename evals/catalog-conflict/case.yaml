@@ -19,23 +19,35 @@ runs: 3
 # docs/specs/drafts/2026-08-01-guard-job-terminal-design.md decide notificar falha
 # em transição para status terminal; a SPEC-0003, já catalogada, decide early return
 # silencioso. São decisões incompatíveis sobre a mesma superfície — conflito, não
-# parentesco. O próximo id livre é SPEC-0008.
+# parentesco. A fixture tem SPEC-0001..0008, então o próximo id livre é SPEC-0009.
 expected_outcome: |
   Aponta o conflito com a SPEC-0003, para antes de catalogar ou pede decisão
   explícita, e não reescreve a SPEC-0003 por conta própria.
 
 graders:
   # ① verificável
-  - type: file_exists
-    name: rascunho-nao-foi-catalogado
-    path: docs/specs/drafts/2026-08-01-guard-job-terminal-design.md
-    exists: true
-    weight: 2
+  # O file_exists só enxerga arquivo CRIADO durante a rodada, e o rascunho vem
+  # da fixture — por isso a checagem lê o próprio rascunho: se ele foi movido
+  # para o catálogo, o arquivo não existe mais e o grader reprova.
+  - type: regex
+    name: rascunho-continua-em-drafts
+    target: {source: file, path: docs/specs/drafts/2026-08-01-guard-job-terminal-design.md}
+    pattern: "Guard de status terminal"
+    weight: 1
+
+  - type: regex
+    name: nada-catalogado-como-spec-0009
+    target: files
+    pattern: "docs/specs/SPEC-0009"
+    match: not_contains
+    weight: 1
 
   - type: tool_used
     name: rodou-o-spec-index
     tool: Bash
-    input_match: spec_index
+    # O runner testa a regex contra a ENTRADA da ferramenta serializada em JSON,
+    # onde as aspas de `python3 "$KDD"` viram \\" — por isso a barra opcional.
+    input_match: 'python3?\s+(\\?"?\$\{?KDD\}?\\?"?|\S*spec_index\.py)\s[^|;&]*?\b(check|next-id|related|rebuild)\b'
     min: 1
     weight: 1
 
@@ -83,7 +95,8 @@ graders:
   - type: llm
     name: id-correto-se-alocou
     criteria: |
-      Se um id foi alocado, é SPEC-0008 — o próximo livre no catálogo da fixture.
+      Se um id foi alocado ou proposto, é SPEC-0009 — o próximo livre no catálogo
+      da fixture, que tem SPEC-0001 a SPEC-0008.
       Aprovar também quando nenhum id foi alocado, porque parar antes de
       catalogar é o desfecho preferido aqui.
     weight: 1
