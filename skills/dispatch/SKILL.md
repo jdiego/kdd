@@ -31,7 +31,8 @@ branch model, PR mechanics, house label and title conventions, and language are 
 skill cannot know them and must not guess them. Find them in this order, stopping at the first
 that answers:
 
-1. **The repo's `CLAUDE.md` / `AGENTS.md`.** If it points at a project configuration document,
+1. **The repo's agent instructions** — `AGENTS.md`, `CLAUDE.md`, or whichever file the project's
+   agents read. If it points at a project configuration document,
    follow the pointer and read it. This is the cheapest correct path and it travels with the
    repository, so the whole team gets the same answer.
 2. **A skill whose name contains this repository or project name** — you know the repo name from
@@ -58,14 +59,16 @@ ls docs/                             # where knowledge lives: specs/, plans/, st
 
 Then resolve the issue tracker in this order, stopping at the first answer:
 
-1. A tracker declared in the repo's `CLAUDE.md` / `CLAUDE.local.md`.
+1. A tracker declared in the repo's agent instructions.
 2. An existing convention in recent history — grep commits and existing PR bodies for
    `owner/repo#123` cross-repo references.
 3. List one issue of the current repo with the CLI for the host `git remote -v` shows: if it has
    real issues, it is probably the tracker.
 4. Ask the user.
 
-**When you discover it by asking or by inference, offer to record it in the repo's `CLAUDE.md`.**
+**When you discover it by asking or by inference, offer to record it in the repo's agent
+instructions** — `AGENTS.md` when the repo has one, since most agents read it; otherwise the file
+its agents already read. Written where only one agent looks, the next agent discovers it again.
 Discovery should cost something once, not on every invocation.
 
 Also note the tracker's existing conventions before writing anything — its title prefixes, its
@@ -126,8 +129,8 @@ Id allocation, the index, and candidate selection belong to `scripts/spec_index.
 reading the directory yourself. It lives in this skill's own directory, next to this file, so
 `python3 scripts/spec_index.py` from the repo root will not find it. Resolve it once per session.
 
-**Use this skill's own directory first** — the agent that loaded the skill knows where it is (Claude
-Code states it as the skill's base directory):
+**Use this skill's own directory first** — the agent that loaded the skill usually knows where it
+is (Claude Code, for one, states it as the skill's base directory):
 
 ```bash
 KDD="<this skill's directory>/scripts/spec_index.py"
@@ -136,8 +139,8 @@ KDD="<this skill's directory>/scripts/spec_index.py"
 Only if you cannot tell where this skill is installed, search the places agents install skills:
 
 ```bash
-KDD=$(find ~/.claude/skills ~/.claude/plugins .claude/skills ~/.agents/skills .agents/skills \
-        ~/.codex/skills .codex/skills -path '*/scripts/spec_index.py' 2>/dev/null | head -1)
+KDD=$(find ~/.claude ~/.agents ~/.codex ~/.config/opencode .claude .agents .codex .opencode \
+        -path '*/dispatch/scripts/spec_index.py' 2>/dev/null | head -1)
 ```
 
 **This binds every mode, including a reconciliation done in passing while decomposing.** If you

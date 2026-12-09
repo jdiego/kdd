@@ -1,7 +1,8 @@
 # KDD — Knowledge-Driven Development
 
-Claude Code skills that answer one question for every piece of knowledge a project produces: does
-this belong in the repository, or in the issue tracker?
+Agent skills — for Claude Code, Codex, OpenCode or any agent that reads `SKILL.md` — that answer
+one question for every piece of knowledge a project produces: does this belong in the repository,
+or in the issue tracker?
 
 Two skills today, one idea: **the repository holds the durable knowledge; the tracker
 holds only coordination.** A spec is the truth. An issue is a pointer to the truth plus the small

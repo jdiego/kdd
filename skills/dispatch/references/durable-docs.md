@@ -64,7 +64,7 @@ anyone ever wants it.
 ## Architecture, ADRs, runbooks
 
 These live wherever the repo already keeps them — look before you write, and check the project's
-adapter or `CLAUDE.md`, which usually names them outright. If a repo has no ADR
+adapter or agent instructions, which usually name them outright. If a repo has no ADR
 directory, propose a location and let the user decide rather than creating a convention
 unilaterally: a directory invented by a tool is one nobody feels ownership of.
 

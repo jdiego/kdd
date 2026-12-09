@@ -155,7 +155,7 @@ Then hand off to open it.
 
 - Confirm the child issues actually closed. Cross-repo closing keywords depend on permissions
   across both repos; verify once per repo pair rather than assuming it worked, and if it did not,
-  close them manually and note the limitation in the repo's `CLAUDE.md` so the next PR does not
+  close them manually and note the limitation in the repo's agent instructions so the next PR does not
   rediscover it.
 - Update the tracking issue's checklist if the tracker did not.
 - If this PR completed the effort, close the tracking issue with a short summary of what shipped

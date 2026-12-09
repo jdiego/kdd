@@ -53,7 +53,7 @@ often with thousands of issues and a label vocabulary other people depend on. Fo
 appearing there unannounced is someone else's confusing Monday. Say what you want to create and
 why, and get a yes.
 
-Once they exist, record **that fact** in the repo's `CLAUDE.md` — "the four `kdd:*` labels exist
+Once they exist, record **that fact** in the repo's agent instructions — "the four `kdd:*` labels exist
 in `<tracker>`" — so later runs stop re-asking about labels that are already there. Write it as a
 fact, not as a standing permission: a line like "no need to ask before creating `kdd:*` labels"
 reads as authorization to mint *new* ones, which is the thing the gate exists to prevent.
