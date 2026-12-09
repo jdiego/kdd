@@ -3,10 +3,10 @@
 **Status:** Delivered
 **Date:** 2026-06-14
 **Areas:** batch
-**Components:** api/apps/pnp/tasks, api/apps/jobs
+**Components:** api/apps/censo/tasks, api/apps/jobs
 **Related:** SPEC-0001, SPEC-0003
 **Supersedes:** None
-**Tracking:** PNP-CCV-SANDBOX/GestaoProjeto#1201
+**Tracking:** acme-sandbox/planejamento#1201
 
 ---
 

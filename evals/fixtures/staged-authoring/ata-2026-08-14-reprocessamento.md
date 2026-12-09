@@ -1,6 +1,6 @@
 # Ata — reunião de 14/08/2026
 
-Presentes: coordenação CCV, líder técnico, gestor de dados.
+Presentes: coordenação central, líder técnico, gestor de dados.
 
 ## Assunto: reprocessar lote já concluído
 
@@ -8,11 +8,11 @@ Hoje um lote concluído é final. Quando o gestor descobre erro na origem, a
 única saída é abrir chamado e alguém rodar SQL na mão — aconteceu quatro vezes
 neste ciclo.
 
-**Decidido:** o gestor CCV pode reprocessar um lote já concluído. O
+**Decidido:** o gestor central pode reprocessar um lote já concluído. O
 reprocessamento reexecuta as mesmas correções sobre os dados atuais da origem
 e substitui o resultado anterior.
 
-O gestor de área **não** pode reprocessar; é operação de CCV.
+O gestor de área **não** pode reprocessar; é operação da coordenação central.
 
 Reprocessamento gera nova entrada na trilha do lote, com autor e horário, para
 que a coordenação consiga explicar por que um número mudou entre duas consultas.

@@ -3,10 +3,10 @@
 **Status:** Delivered
 **Date:** 2026-07-11
 **Areas:** messaging
-**Components:** api/apps/pnp/mensagens
+**Components:** api/apps/censo/mensagens
 **Related:** None
 **Supersedes:** None
-**Tracking:** PNP-CCV-SANDBOX/GestaoProjeto#1310
+**Tracking:** acme-sandbox/planejamento#1310
 
 ---
 

@@ -128,7 +128,7 @@ class IssueLinks(unittest.TestCase):
         self.docs.mkdir()
         text = spec("SPEC-0001").replace("**Status:** Approved", "**Status:** In delivery")
         (self.docs / "SPEC-0001-painel.md").write_text(
-            text.replace("\n\n---", "\n**Tracking:** cosinf/suap/sub#42\n\n---"), encoding="utf-8"
+            text.replace("\n\n---", "\n**Tracking:** grupo/projeto/sub#42\n\n---"), encoding="utf-8"
         )
 
     def tearDown(self) -> None:
@@ -145,7 +145,7 @@ class IssueLinks(unittest.TestCase):
         url = "https://gitlab.example.com/{repo}/-/issues/{num}"
         self.run_script("--issue-url", url, "rebuild")
         self.assertIn(
-            "[#42](https://gitlab.example.com/cosinf/suap/sub/-/issues/42)",
+            "[#42](https://gitlab.example.com/grupo/projeto/sub/-/issues/42)",
             (self.docs / "index.md").read_text(),
         )
         self.assertEqual(self.run_script("--issue-url", url, "check").returncode, 0)

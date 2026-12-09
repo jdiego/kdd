@@ -30,4 +30,4 @@ concatenação de todas as páginas é igual ao conjunto completo da trilha.
 
 ## Componentes afetados
 
-`api/apps/pnp/api`, `api/apps/pnp/services/homologacao`
+`api/apps/censo/api`, `api/apps/censo/services/homologacao`

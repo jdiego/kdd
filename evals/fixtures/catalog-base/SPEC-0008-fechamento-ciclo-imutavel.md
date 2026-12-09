@@ -3,10 +3,10 @@
 **Status:** Delivered
 **Date:** 2026-07-30
 **Areas:** homologation
-**Components:** api/apps/pnp/services/ciclo
+**Components:** api/apps/censo/services/ciclo
 **Related:** None
 **Supersedes:** None
-**Tracking:** PNP-CCV-SANDBOX/GestaoProjeto#1402
+**Tracking:** acme-sandbox/planejamento#1402
 
 ---
 
@@ -18,7 +18,7 @@ dele, o MEC passa a citar os números publicados.
 ## Decisão
 
 Depois que o ciclo é fechado, **nenhum registro de homologação pode ser
-alterado ou removido** — nem por gestor CCV, nem por rotina administrativa.
+alterado ou removido** — nem por gestor central, nem por rotina administrativa.
 Correção pós-fechamento só existe por reabertura formal do ciclo, que é um
 procedimento auditado e fora do escopo desta spec.
 

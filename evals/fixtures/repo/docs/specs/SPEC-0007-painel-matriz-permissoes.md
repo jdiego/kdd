@@ -3,7 +3,7 @@
 **Status:** Approved
 **Date:** 2026-08-02
 **Areas:** authorization
-**Components:** api/apps/pnp/api, api/apps/pnp/services/permissoes, frontend/src/routes/admin
+**Components:** api/apps/censo/api, api/apps/censo/services/permissoes, frontend/src/routes/admin
 **Related:** None
 **Supersedes:** None
 **Tracking:** None
@@ -13,7 +13,7 @@
 ## Contexto
 
 Hoje a matriz de permissões (papel × capacidade) só existe no código, no
-registry. Gestores CCV não conseguem ver quem pode o quê sem abrir o repositório,
+registry. Gestores centrais não conseguem ver quem pode o quê sem abrir o repositório,
 e cada dúvida vira um pedido de suporte.
 
 ## Decisão
@@ -25,7 +25,7 @@ Expor a matriz por uma API de leitura e consumi-la numa tela de administração.
 - `GET /api/v2/permissoes/matriz` devolve `{papeis: [...], capacidades: [...], matriz: [[bool]]}`
   derivado do registry em tempo de request — sem tabela nova, sem risco de divergir do código.
 - A resposta é cacheada por 5 minutos.
-- Acesso restrito a `GestorCCV`.
+- Acesso restrito a `GestorCentral`.
 
 ### Frontend
 
@@ -39,5 +39,5 @@ a entrega só existe quando as duas partes estão no ar.
 
 ## Verificação
 
-Gestor CCV abre `/admin/permissoes` e vê a matriz que o registry produz.
+Gestor central abre `/admin/permissoes` e vê a matriz que o registry produz.
 Papel não-gestor recebe 403.

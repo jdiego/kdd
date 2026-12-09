@@ -6,8 +6,8 @@ class HomologacaoAuditoria(models.Model):
 
     autor = models.ForeignKey("auth.User", on_delete=models.PROTECT)
     criado_em = models.DateTimeField(auto_now_add=True)
-    area = models.ForeignKey("pnp.AreaTematica", on_delete=models.PROTECT)
-    ciclo = models.ForeignKey("pnp.Ciclo", on_delete=models.PROTECT)
+    area = models.ForeignKey("censo.AreaTematica", on_delete=models.PROTECT)
+    ciclo = models.ForeignKey("censo.Ciclo", on_delete=models.PROTECT)
     efeito = models.CharField(max_length=32)  # "homologou" | "sem-efeito"
 
     class Meta:

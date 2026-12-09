@@ -3,10 +3,10 @@
 **Status:** Delivered
 **Date:** 2026-07-10
 **Areas:** realtime
-**Components:** api/apps/pnp/consumers, frontend/src/hooks
+**Components:** api/apps/censo/consumers, frontend/src/hooks
 **Related:** None
 **Supersedes:** None
-**Tracking:** PNP-CCV-SANDBOX/GestaoProjeto#1305
+**Tracking:** acme-sandbox/planejamento#1305
 
 ---
 

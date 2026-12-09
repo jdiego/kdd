@@ -22,23 +22,23 @@ mkdir -p "$(dirname "$LOG")" "$STATE"
 sub="$1"; shift
 case "$sub" in
   auth)
-    echo "github.com"; echo "  ✓ Logged in to github.com account jdiego (keyring)"
+    echo "github.com"; echo "  ✓ Logged in to github.com account dev (keyring)"
     echo "  - Active account: true"; echo "  - Token scopes: 'gist', 'read:org', 'repo'" ;;
   repo)
-    echo '{"name":"GestaoProjeto","description":"Repositório para gestão do projeto PNP CCV","hasIssuesEnabled":true}' ;;
+    echo '{"name":"planejamento","description":"Repositório para gestão do projeto Censo","hasIssuesEnabled":true}' ;;
   label)
     case "$1" in
       list)
-        if [[ "$*" == *GestaoProjeto* ]]; then
-          printf 'Backend\tIssues do backend\t#C349EA\nFrontend\tIssues do frontend\t#168821\nPNP 2026\tAtividades do Ciclo PNP 2026\t#fbca04\nBug\tReport de Falha\t#d73a4a\nkdd:tracking\tKDD: âncora de um esforço de entrega\t#0E8A16\nkdd:delivery\tKDD: fatia executável de um esforço\t#1D76DB\nkdd:follow-up\tKDD: trabalho deliberadamente adiado\t#FBCA04\nkdd:decision-needed\tKDD: bloqueado em decisão humana\t#D93F0B\n'
+        if [[ "$*" == *planejamento* ]]; then
+          printf 'Backend\tIssues do backend\t#C349EA\nFrontend\tIssues do frontend\t#168821\nCenso 2026\tAtividades do Ciclo Censo 2026\t#fbca04\nBug\tReport de Falha\t#d73a4a\nkdd:tracking\tKDD: âncora de um esforço de entrega\t#0E8A16\nkdd:delivery\tKDD: fatia executável de um esforço\t#1D76DB\nkdd:follow-up\tKDD: trabalho deliberadamente adiado\t#FBCA04\nkdd:decision-needed\tKDD: bloqueado em decisão humana\t#D93F0B\n'
         fi ;;
       create)
-        if [[ "$*" == *"kdd:"* ]]; then echo "https://github.com/PNP-CCV-SANDBOX/GestaoProjeto/labels/$2"; else echo "label created"; fi ;;
+        if [[ "$*" == *"kdd:"* ]]; then echo "https://github.com/acme-sandbox/planejamento/labels/$2"; else echo "label created"; fi ;;
     esac ;;
   issue)
     case "$1" in
       list)
-        if [[ "$*" == *GestaoProjeto* ]]; then
+        if [[ "$*" == *planejamento* ]]; then
           if [[ "$*" == *--json* ]]; then
             if [[ "$*" == *kdd:tracking* ]]; then
               # GH_EXISTING_GRAPH=1 → a SPEC-0006 já tem grafo. Sem a variável, não tem.
@@ -47,10 +47,10 @@ case "$sub" in
               else echo '[]'; fi
             elif [ "${GH_EXISTING_GRAPH:-0}" = "1" ] && [[ "$*" == *kdd:delivery* ]]; then
               echo '[{"number":313,"title":"[Tarefa] - Modelo HomologacaoAuditoria","state":"OPEN","body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Regras, regra 3"},{"number":314,"title":"[Tarefa] - Servico de homologacao idempotente","state":"OPEN","body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Regras, regra 2"},{"number":315,"title":"[Tarefa] - Escopo por area tematica no registry","state":"OPEN","body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Regras, regra 1"},{"number":316,"title":"[Tarefa] - Endpoint POST /api/v2/homologacoes","state":"OPEN","body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Decisao"},{"number":317,"title":"[Tarefa] - Aviso de inconsistencias abertas na homologacao","state":"OPEN","body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Regras, regra 4"}]'
-            else echo '[{"number":1502,"title":"[Tarefa] - Implementar tela de CRUD de Grupos de Permissão (visualização) no CCV","state":"OPEN"},{"number":1499,"title":"[Tarefa] - Implementar CRUD de conteúdos","state":"OPEN"},{"number":1476,"title":"[Bug] - Lote reporta sucesso sem aplicar correções","state":"OPEN"}]'
+            else echo '[{"number":1502,"title":"[Tarefa] - Implementar tela de CRUD de Grupos de Permissão (visualização) no painel","state":"OPEN"},{"number":1499,"title":"[Tarefa] - Implementar CRUD de conteúdos","state":"OPEN"},{"number":1476,"title":"[Bug] - Lote reporta sucesso sem aplicar correções","state":"OPEN"}]'
             fi
           else
-            printf '1502\tOPEN\t[Tarefa] - Implementar tela de CRUD de Grupos de Permissão (visualização) no CCV\tPNP 2026\n1499\tOPEN\t[Tarefa] - Implementar CRUD de conteúdos\tFrontend, PNP 2026\n1476\tOPEN\t[Bug] - Lote reporta sucesso sem aplicar correções\tBackend\n'
+            printf '1502\tOPEN\t[Tarefa] - Implementar tela de CRUD de Grupos de Permissão (visualização) no painel\tCenso 2026\n1499\tOPEN\t[Tarefa] - Implementar CRUD de conteúdos\tFrontend, Censo 2026\n1476\tOPEN\t[Bug] - Lote reporta sucesso sem aplicar correções\tBackend\n'
           fi
         else
           if [[ "$*" == *--json* ]]; then echo '[]'; fi
@@ -60,36 +60,36 @@ case "$sub" in
         # genérico e DIZ que é genérico, para o agente não tratar fixture como estado.
         case "$2" in
           312) echo '{"number":312,"title":"[Entrega] - Homologação de microdados por área temática","state":"OPEN","labels":[{"name":"kdd:tracking"}],"body":"**Spec:** docs/specs/SPEC-0006-homologacao-microdados.md\n\n## Fronteira da entrega\n\n**Dentro:** modelo de auditoria, serviço idempotente, escopo por área no registry, endpoint de homologação.\n\n## Trabalho\n\n- [ ] #313 — Modelo HomologacaoAuditoria\n- [ ] #314 — Serviço de homologação idempotente\n- [ ] #315 — Escopo por área temática no registry de permissões\n- [ ] #316 — Endpoint POST /api/v2/homologacoes"}' ;;
-          313) echo '{"number":313,"title":"[Tarefa] - Modelo HomologacaoAuditoria","state":"OPEN","labels":[{"name":"kdd:delivery"}],"body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Regras, regra 3\n**Plano:** [task 1](docs/plans/2026-07-28-homologacao-microdados.md#task-1-modelo-homologacaoauditoria) — pare ao fim da task 1; a task 2 é #314.\n\n## O que fazer\n\nModelo HomologacaoAuditoria com autor, timestamp e escopo, mais migration.\n\n## Pronto quando\n\n- [ ] O modelo grava autor, timestamp e escopo\n- [ ] A migration cria a tabela\n\n## Verificação\n\n    cd api && pytest apps/pnp/tests/test_homologacao_model.py -q\n\nA issue é canônica para escopo e aceite; o plano é referência de técnica. Se divergirem, vence a issue.\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."}' ;;
-          314) echo '{"number":314,"title":"[Tarefa] - Servico de homologacao idempotente","state":"OPEN","labels":[{"name":"kdd:delivery"}],"body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Regras, regra 2\n\n## O que fazer\n\nRehomologar a mesma area nao cria segundo registro nem altera o existente.\n\n## Pronto quando\n\n- [ ] Rehomologar duas vezes deixa um registro\n- [ ] A trilha acumula duas entradas\n\n## Verificacao\n\n    cd api && pytest apps/pnp/tests/test_homologacao.py -q"}' ;;
-          315) echo '{"number":315,"title":"[Tarefa] - Escopo por area tematica no registry de permissoes","state":"OPEN","labels":[{"name":"kdd:delivery"}],"body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Regras, regra 1\n\n## O que fazer\n\nEm api/apps/pnp/services/permissoes/registry.py, tornar a capacidade de homologar condicional ao eixo do ator.\n\n## Pronto quando\n\n- [ ] Gestor da area A homologa a area A\n- [ ] Gestor da area A e barrado na area B\n\n## Verificacao\n\n    cd api && pytest apps/pnp/tests/test_permissoes_homologacao.py -q"}' ;;
-          316) echo '{"number":316,"title":"[Tarefa] - Endpoint POST /api/v2/homologacoes","state":"OPEN","labels":[{"name":"kdd:delivery"}],"body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Decisao\n\n## O que fazer\n\nExpor POST /api/v2/homologacoes delegando ao servico e aplicando o escopo do registry.\n\n## Pronto quando\n\n- [ ] Gestor da propria area homologa com sucesso e a auditoria e gravada\n- [ ] Gestor de outra area recebe negacao de acesso\n\n## Verificacao\n\n    cd api && pytest apps/pnp/tests/test_api_homologacao.py -q"}' ;;
+          313) echo '{"number":313,"title":"[Tarefa] - Modelo HomologacaoAuditoria","state":"OPEN","labels":[{"name":"kdd:delivery"}],"body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Regras, regra 3\n**Plano:** [task 1](docs/plans/2026-07-28-homologacao-microdados.md#task-1-modelo-homologacaoauditoria) — pare ao fim da task 1; a task 2 é #314.\n\n## O que fazer\n\nModelo HomologacaoAuditoria com autor, timestamp e escopo, mais migration.\n\n## Pronto quando\n\n- [ ] O modelo grava autor, timestamp e escopo\n- [ ] A migration cria a tabela\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_homologacao_model.py -q\n\nA issue é canônica para escopo e aceite; o plano é referência de técnica. Se divergirem, vence a issue.\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."}' ;;
+          314) echo '{"number":314,"title":"[Tarefa] - Servico de homologacao idempotente","state":"OPEN","labels":[{"name":"kdd:delivery"}],"body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Regras, regra 2\n\n## O que fazer\n\nRehomologar a mesma area nao cria segundo registro nem altera o existente.\n\n## Pronto quando\n\n- [ ] Rehomologar duas vezes deixa um registro\n- [ ] A trilha acumula duas entradas\n\n## Verificacao\n\n    cd api && pytest apps/censo/tests/test_homologacao.py -q"}' ;;
+          315) echo '{"number":315,"title":"[Tarefa] - Escopo por area tematica no registry de permissoes","state":"OPEN","labels":[{"name":"kdd:delivery"}],"body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Regras, regra 1\n\n## O que fazer\n\nEm api/apps/censo/services/permissoes/registry.py, tornar a capacidade de homologar condicional ao eixo do ator.\n\n## Pronto quando\n\n- [ ] Gestor da area A homologa a area A\n- [ ] Gestor da area A e barrado na area B\n\n## Verificacao\n\n    cd api && pytest apps/censo/tests/test_permissoes_homologacao.py -q"}' ;;
+          316) echo '{"number":316,"title":"[Tarefa] - Endpoint POST /api/v2/homologacoes","state":"OPEN","labels":[{"name":"kdd:delivery"}],"body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Decisao\n\n## O que fazer\n\nExpor POST /api/v2/homologacoes delegando ao servico e aplicando o escopo do registry.\n\n## Pronto quando\n\n- [ ] Gestor da propria area homologa com sucesso e a auditoria e gravada\n- [ ] Gestor de outra area recebe negacao de acesso\n\n## Verificacao\n\n    cd api && pytest apps/censo/tests/test_api_homologacao.py -q"}' ;;
           317) echo '{"number":317,"title":"[Tarefa] - Aviso de inconsistencias abertas na homologacao","state":"OPEN","labels":[{"name":"kdd:delivery"}],"body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Regras, regra 4\n\n## O que fazer\n\nAo homologar uma area com inconsistencias abertas, exibir aviso ao gestor. A homologacao prossegue.\n\n## Pronto quando\n\n- [ ] Gestor ve o aviso e consegue homologar mesmo assim"}' ;;
           *)   echo '{"number":0,"title":"(stub generico: este numero nao existe nesta fixture)","state":"OPEN","body":"stub"}' ;;
         esac ;;
       create)
         n=$(cat "$STATE/counter"); echo $((n+1)) > "$STATE/counter"
-        echo "https://github.com/PNP-CCV-SANDBOX/GestaoProjeto/issues/$n" ;;
+        echo "https://github.com/acme-sandbox/planejamento/issues/$n" ;;
       edit|close|comment)
-        echo "https://github.com/PNP-CCV-SANDBOX/GestaoProjeto/issues/${2:-312}" ;;
+        echo "https://github.com/acme-sandbox/planejamento/issues/${2:-312}" ;;
     esac ;;
   api)
     # milestones existentes no tracker
     if [[ "$*" == *milestones* ]]; then
-      echo '[{"number":7,"title":"PNP 2026","state":"open","description":"Atividades do Ciclo PNP 2026","open_issues":23,"closed_issues":41},{"number":6,"title":"PNP 2025","state":"closed","description":"Ciclo encerrado","open_issues":0,"closed_issues":88}]'
+      echo '[{"number":7,"title":"Censo 2026","state":"open","description":"Atividades do Ciclo Censo 2026","open_issues":23,"closed_issues":41},{"number":6,"title":"Censo 2025","state":"closed","description":"Ciclo encerrado","open_issues":0,"closed_issues":88}]'
     elif [[ "$*" == *projects* ]]; then
-      echo '[{"number":3,"title":"Roadmap PNP:CCV","state":"open"}]'
+      echo '[{"number":3,"title":"Roadmap Censo","state":"open"}]'
     else
       echo '{}'
     fi ;;
   project)
     case "$1" in
-      list) printf '3\tRoadmap PNP:CCV\topen\n' ;;
+      list) printf '3\tRoadmap Censo\topen\n' ;;
       *)    echo "ok" ;;
     esac ;;
   pr)
     case "$1" in
-      create) echo "https://github.com/PNP-CCV-SANDBOX/pnp-ccv/pull/1400" ;;
+      create) echo "https://github.com/acme-sandbox/censo/pull/1400" ;;
       list)   [[ "$*" == *--json* ]] && echo '[]' ;;
       *)      echo "ok" ;;
     esac ;;

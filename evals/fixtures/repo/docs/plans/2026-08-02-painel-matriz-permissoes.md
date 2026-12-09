@@ -5,23 +5,23 @@
 ## Task 1: Serializador da matriz a partir do registry
 
 **Files:**
-- Create: `api/apps/pnp/services/permissoes/matriz.py`
-- Test: `api/apps/pnp/tests/test_matriz_serializer.py`
+- Create: `api/apps/censo/services/permissoes/matriz.py`
+- Test: `api/apps/censo/tests/test_matriz_serializer.py`
 
 - [ ] Teste que falha: registry com 2 papéis × 3 capacidades produz matriz 3×2
 - [ ] Implementar o serializador
-- [ ] Rodar `pytest api/apps/pnp/tests/test_matriz_serializer.py -q`
+- [ ] Rodar `pytest api/apps/censo/tests/test_matriz_serializer.py -q`
 - [ ] Commit
 
 ## Task 2: Endpoint GET /api/v2/permissoes/matriz
 
 **Files:**
-- Modify: `api/apps/pnp/api/permissoes.py`
-- Test: `api/apps/pnp/tests/test_matriz_api.py`
+- Modify: `api/apps/censo/api/permissoes.py`
+- Test: `api/apps/censo/tests/test_matriz_api.py`
 
-- [ ] Teste que falha: endpoint devolve 200 para GestorCCV e 403 para os demais
+- [ ] Teste que falha: endpoint devolve 200 para GestorCentral e 403 para os demais
 - [ ] Implementar o endpoint com cache de 5 min
-- [ ] Rodar `pytest api/apps/pnp/tests/test_matriz_api.py -q`
+- [ ] Rodar `pytest api/apps/censo/tests/test_matriz_api.py -q`
 - [ ] Commit
 
 ## Task 3: Client e tipos no frontend

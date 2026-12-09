@@ -3,10 +3,10 @@
 **Status:** Delivered
 **Date:** 2026-05-28
 **Areas:** resolution
-**Components:** api/apps/pnp/services/resolution
+**Components:** api/apps/censo/services/resolution
 **Related:** SPEC-0002
 **Supersedes:** None
-**Tracking:** PNP-CCV-SANDBOX/GestaoProjeto#1344
+**Tracking:** acme-sandbox/planejamento#1344
 
 ---
 

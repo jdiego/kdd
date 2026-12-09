@@ -3,7 +3,7 @@
 **Status:** Approved
 **Date:** 2026-07-28
 **Areas:** homologation
-**Components:** api/apps/pnp/api, api/apps/pnp/services/homologacao
+**Components:** api/apps/censo/api, api/apps/censo/services/homologacao
 **Related:** None
 **Supersedes:** None
 **Tracking:** None
@@ -13,7 +13,7 @@
 ## Contexto
 
 O gestor de área temática precisa homologar microdados do seu eixo antes do
-fechamento do ciclo. Hoje a homologação é global e feita só pelo gestor CCV.
+fechamento do ciclo. Hoje a homologação é global e feita só pelo gestor central.
 
 ## Decisão
 

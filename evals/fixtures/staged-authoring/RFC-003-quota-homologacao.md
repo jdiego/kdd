@@ -1,6 +1,6 @@
 # RFC-003 — Quota de homologação por instituição
 
-**Autor:** coordenação CCV
+**Autor:** coordenação central
 **Data:** 2026-08-06
 **Status:** aprovada na reunião de 07/08 (ata em anexo no drive da coordenação)
 
@@ -8,7 +8,7 @@
 
 Três institutos concentram 60% das homologações do ciclo, e todas chegam nas
 últimas 48 horas antes do fechamento. O time de suporte vira a noite, e o
-Olinda rejeita lote por excesso de requisições concorrentes.
+Arandu rejeita lote por excesso de requisições concorrentes.
 
 ## Discussão
 
@@ -21,7 +21,7 @@ em reunião de colegiado.
 **Janela fixa por região.** Descartado: o calendário acadêmico difere demais
 entre Norte e Sul, e a janela vira privilégio de quem tem semestre alinhado.
 
-**Aumentar a capacidade do Olinda.** Descartado no curto prazo: depende de
+**Aumentar a capacidade do Arandu.** Descartado no curto prazo: depende de
 contrato com o MEC e não resolve o pico de suporte humano.
 
 **Quota diária por instituição.** Escolhido. É previsível, explicável, e o
@@ -43,4 +43,4 @@ período, não travar a reta final.
 
 ## Componentes
 
-`api/apps/pnp/services/homologacao`, `api/apps/pnp/api`
+`api/apps/censo/services/homologacao`, `api/apps/censo/api`

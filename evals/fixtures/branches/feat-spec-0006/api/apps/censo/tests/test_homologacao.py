@@ -1,7 +1,7 @@
 import pytest
 
-from apps.pnp.services.homologacao.models import HomologacaoAuditoria
-from apps.pnp.services.homologacao.servico import homologar
+from apps.censo.services.homologacao.models import HomologacaoAuditoria
+from apps.censo.services.homologacao.servico import homologar
 
 
 @pytest.mark.django_db

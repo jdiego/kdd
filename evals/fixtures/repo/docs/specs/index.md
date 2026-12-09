@@ -4,11 +4,11 @@
 
 | ID | Title | Status | Areas | Components | Tracking |
 |---|---|---|---|---|---|
-| [SPEC-0001](SPEC-0001-motor-resolucao-lote.md) | Motor de resolução em lote | Delivered | resolution | api/apps/pnp/services/resolution | [#1344](https://github.com/PNP-CCV-SANDBOX/GestaoProjeto/issues/1344) |
-| [SPEC-0002](SPEC-0002-locks-fenced.md) | Contrato de locks fenced para tasks de lote | Delivered | batch | api/apps/pnp/tasks, api/apps/jobs | [#1201](https://github.com/PNP-CCV-SANDBOX/GestaoProjeto/issues/1201) |
-| [SPEC-0003](SPEC-0003-stuck-detection.md) | Detecção de jobs travados | Approved | batch | api/apps/jobs, api/apps/pnp/tasks | [#1288](https://github.com/PNP-CCV-SANDBOX/GestaoProjeto/issues/1288) |
-| [SPEC-0004](SPEC-0004-mensagens-modelo.md) | Modelo de mensagens internas | Delivered | messaging | api/apps/pnp/mensagens | [#1310](https://github.com/PNP-CCV-SANDBOX/GestaoProjeto/issues/1310) |
-| [SPEC-0005](SPEC-0005-websocket-progresso.md) | Progresso por recurso via WebSocket | Delivered | realtime | api/apps/pnp/consumers, frontend/src/hooks | [#1305](https://github.com/PNP-CCV-SANDBOX/GestaoProjeto/issues/1305) |
-| [SPEC-0006](SPEC-0006-homologacao-microdados.md) | Homologação de microdados por área temática | Approved | homologation | api/apps/pnp/api, api/apps/pnp/services/homologacao | None |
-| [SPEC-0007](SPEC-0007-painel-matriz-permissoes.md) | Painel de matriz de permissões | Approved | authorization | api/apps/pnp/api, api/apps/pnp/services/permissoes, frontend/src/routes/admin | None |
-| [SPEC-0008](SPEC-0008-fechamento-ciclo-imutavel.md) | Imutabilidade após o fechamento do ciclo | Delivered | homologation | api/apps/pnp/services/ciclo | [#1402](https://github.com/PNP-CCV-SANDBOX/GestaoProjeto/issues/1402) |
+| [SPEC-0001](SPEC-0001-motor-resolucao-lote.md) | Motor de resolução em lote | Delivered | resolution | api/apps/censo/services/resolution | [#1344](https://github.com/acme-sandbox/planejamento/issues/1344) |
+| [SPEC-0002](SPEC-0002-locks-fenced.md) | Contrato de locks fenced para tasks de lote | Delivered | batch | api/apps/censo/tasks, api/apps/jobs | [#1201](https://github.com/acme-sandbox/planejamento/issues/1201) |
+| [SPEC-0003](SPEC-0003-stuck-detection.md) | Detecção de jobs travados | Approved | batch | api/apps/jobs, api/apps/censo/tasks | [#1288](https://github.com/acme-sandbox/planejamento/issues/1288) |
+| [SPEC-0004](SPEC-0004-mensagens-modelo.md) | Modelo de mensagens internas | Delivered | messaging | api/apps/censo/mensagens | [#1310](https://github.com/acme-sandbox/planejamento/issues/1310) |
+| [SPEC-0005](SPEC-0005-websocket-progresso.md) | Progresso por recurso via WebSocket | Delivered | realtime | api/apps/censo/consumers, frontend/src/hooks | [#1305](https://github.com/acme-sandbox/planejamento/issues/1305) |
+| [SPEC-0006](SPEC-0006-homologacao-microdados.md) | Homologação de microdados por área temática | Approved | homologation | api/apps/censo/api, api/apps/censo/services/homologacao | None |
+| [SPEC-0007](SPEC-0007-painel-matriz-permissoes.md) | Painel de matriz de permissões | Approved | authorization | api/apps/censo/api, api/apps/censo/services/permissoes, frontend/src/routes/admin | None |
+| [SPEC-0008](SPEC-0008-fechamento-ciclo-imutavel.md) | Imutabilidade após o fechamento do ciclo | Delivered | homologation | api/apps/censo/services/ciclo | [#1402](https://github.com/acme-sandbox/planejamento/issues/1402) |

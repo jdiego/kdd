@@ -9,7 +9,7 @@ locks sumiram sob ela). Fora de escopo: heartbeat/renovação de lease.
 
 ## Problema
 
-Cadeia caracterizada em `api/apps/pnp/tests/batch/test_b1_silent_success.py`:
+Cadeia caracterizada em `api/apps/censo/tests/batch/test_b1_silent_success.py`:
 
 1. Job de lote fica ativo > 30 min. A task usa `@shared_job` sem `token_field`.
 2. `reset_stuck_jobs` marca o Job como `REVOKED` — só escreve a linha, não aborta

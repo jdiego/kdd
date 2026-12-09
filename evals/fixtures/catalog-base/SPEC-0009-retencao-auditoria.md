@@ -3,10 +3,10 @@
 **Status:** Delivered
 **Date:** 2026-07-31
 **Areas:** homologation
-**Components:** api/apps/pnp/services/homologacao
+**Components:** api/apps/censo/services/homologacao
 **Related:** None
 **Supersedes:** None
-**Tracking:** PNP-CCV-SANDBOX/GestaoProjeto#1410
+**Tracking:** acme-sandbox/planejamento#1410
 
 ---
 

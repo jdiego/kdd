@@ -12,17 +12,17 @@ tracker dividido — isto aqui é cache. Siga a evidência, diga que seguiu, e c
 
 | Papel | Repositório | Observação |
 |---|---|---|
-| Docs + orquestração | `PNP-CCV-SANDBOX/pnp-ccv` | Superprojeto. `docs/` fica aqui |
-| Backend | `PNP-CCV-SANDBOX/pnp-ccv-backend` | Submódulo em `api/` |
-| Frontend | `PNP-CCV-SANDBOX/pnp-ccv-frontend` | Submódulo em `frontend/` |
-| **Tracker** | `PNP-CCV-SANDBOX/GestaoProjeto` | **Sem código.** Toda issue e milestone vive aqui |
+| Docs + orquestração | `acme-sandbox/censo` | Superprojeto. `docs/` fica aqui |
+| Backend | `acme-sandbox/censo-backend` | Submódulo em `api/` |
+| Frontend | `acme-sandbox/censo-frontend` | Submódulo em `frontend/` |
+| **Tracker** | `acme-sandbox/planejamento` | **Sem código.** Toda issue e milestone vive aqui |
 
 Os repos de código praticamente não usam issues. `gh issue create` sem `-R` mira o repositório
 errado, e `Closes` cross-repo é obrigatório porque o PR e a issue nunca estão no mesmo lugar:
 
 ```text
-Closes PNP-CCV-SANDBOX/GestaoProjeto#313
-Refs PNP-CCV-SANDBOX/GestaoProjeto#312
+Closes acme-sandbox/planejamento#313
+Refs acme-sandbox/planejamento#312
 ```
 
 ## Como este tracker agrupa trabalho
@@ -32,15 +32,15 @@ Errar isto cria estrutura duplicada que alguém depois tem que limpar na mão:
 | Camada | O que significa aqui |
 |---|---|
 | **Milestone** | **Rodada de sprint quinzenal** — `[Implementação HUs] - Round 06 - 15/12/2025 a 28/12/2025` |
-| **Label** | **O ciclo** — `PNP 2026`, `PNP 2025` |
+| **Label** | **O ciclo** — `Censo 2026`, `Censo 2025` |
 | **Projects** | Não usados (a API clássica devolve `Not Found`) |
 
 Ou seja: milestone **não** é release nem ciclo. Para colocar uma entrega no ciclo de 2026, aplique
-a **label** `PNP 2026`. Anexe milestone só quando o trabalho pertencer a uma rodada específica, e
+a **label** `Censo 2026`. Anexe milestone só quando o trabalho pertencer a uma rodada específica, e
 só a uma rodada que já existe:
 
 ```bash
-gh api "repos/PNP-CCV-SANDBOX/GestaoProjeto/milestones?state=open" --jq '.[] | "\(.number)\t\(.title)"'
+gh api "repos/acme-sandbox/planejamento/milestones?state=open" --jq '.[] | "\(.number)\t\(.title)"'
 ```
 
 Nunca crie milestone com nome de ciclo: duplica uma label existente e parte o mesmo agrupamento
@@ -53,16 +53,16 @@ decisão de processo do time, não da ferramenta: pergunte antes.
 
 ## Convenções do tracker
 
-O `GestaoProjeto` tem 1500+ issues e um vocabulário de labels que o time usa. A KDD acrescenta uma
+O `planejamento` tem 1500+ issues e um vocabulário de labels que o time usa. A KDD acrescenta uma
 camada fina; não substitui o que já existe.
 
 - **Títulos:** `[Tarefa] - <descrição>` para tarefas, `[Bug] - <descrição>` para defeitos.
   Use `[Entrega] - <esforço>` para as tracking issues da KDD.
-- **As quatro labels `kdd:*` já existem** no `GestaoProjeto` desde 2026-08-05: `kdd:tracking`,
+- **As quatro labels `kdd:*` já existem** no `planejamento` desde 2026-08-05: `kdd:tracking`,
   `kdd:delivery`, `kdd:follow-up` e `kdd:decision-needed`. Não é preciso perguntar de novo para
   aplicá-las. Criar uma label `kdd:*` **nova** continua sendo decisão do time.
 - **Labels da casa**, aplicadas *além* das `kdd:*`: `Backend`, `Frontend`, `DevOps`, `Dados`,
-  `Microdados`, `Contratos`, `Inconsistência`, `PNP 2026`, `Urgente`. As da casa dizem o assunto;
+  `Microdados`, `Contratos`, `Inconsistência`, `Censo 2026`, `Urgente`. As da casa dizem o assunto;
   as `kdd:*` dizem o formato do trabalho.
 - **Idioma:** tudo voltado a pessoa é português — corpo de spec, título e corpo de issue, texto de
   PR, mensagem de commit. Só as chaves de metadados e os valores de `Status` ficam em inglês.
@@ -85,7 +85,7 @@ A branch de integração **varia por repo — nunca assuma `main`**:
 
 | Repo | Branch de integração |
 |---|---|
-| `pnp-ccv` (superprojeto) | `main` |
+| `censo` (superprojeto) | `main` |
 | `api` (submódulo backend) | `develop` |
 | `frontend` (submódulo) | `develop` |
 
@@ -128,7 +128,7 @@ de `Areas` é `resolucao` e `lote` — reuse esses valores quando o sentido bate
 sinônimos.
 
 O resto continua provisório em `docs/specs/drafts/` — 45 arquivos `.md` aqui, 6 no
-`coletor-pnp-microdados`, todos em português, todos já usando cabeçalho de chave/valor em negrito
+`coletor-censo-microdados`, todos em português, todos já usando cabeçalho de chave/valor em negrito
 (`**Data:**`, `**Status:**`, `**Escopo:**`). Migre uma a uma conforme cada área for mexida, não em
 varredura.
 
@@ -151,5 +151,5 @@ em vez de criar a convenção sozinho.
 
 ## Remotes
 
-Publique sempre em **`origin`** (GitHub, `PNP-CCV-SANDBOX`). Se existir um remote `gitlab`
-(`gitlabbuilder.mec.gov.br`), ele está **em desuso** — nunca dê push nem abra MR nele.
+Publique sempre em **`origin`** (GitHub, `acme-sandbox`). Se existir um remote `gitlab`
+(`gitlab.interno.example`), ele está **em desuso** — nunca dê push nem abra MR nele.

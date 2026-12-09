@@ -5,8 +5,8 @@ Roda diariamente pelo agendador. Ninguém escreveu spec disso.
 
 from datetime import date, timedelta
 
-from apps.pnp.mensagens import enviar
-from apps.pnp.services.ciclo import areas_do_ciclo, ciclo_aberto
+from apps.censo.mensagens import enviar
+from apps.censo.services.ciclo import areas_do_ciclo, ciclo_aberto
 
 JANELA_DIAS = 15
 REENVIO_DIAS = 5
@@ -57,8 +57,8 @@ def disparar_lembretes(hoje=None):
     return enviados
 
 
-def resumo_para_ccv(hoje=None):
-    """Consumido pelo painel do CCV: quantas áreas seguem pendentes."""
+def resumo_para_coordenacao(hoje=None):
+    """Consumido pelo painel da coordenação central: quantas áreas seguem pendentes."""
     hoje = hoje or date.today()
     ciclo = ciclo_aberto()
     if ciclo is None:

@@ -28,4 +28,4 @@ permanece na base.
 
 ## Componentes afetados
 
-`api/apps/pnp/services/homologacao`
+`api/apps/censo/services/homologacao`

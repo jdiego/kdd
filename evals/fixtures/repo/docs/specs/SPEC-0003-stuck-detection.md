@@ -3,10 +3,10 @@
 **Status:** Approved
 **Date:** 2026-07-02
 **Areas:** batch
-**Components:** api/apps/jobs, api/apps/pnp/tasks
+**Components:** api/apps/jobs, api/apps/censo/tasks
 **Related:** SPEC-0002
 **Supersedes:** None
-**Tracking:** PNP-CCV-SANDBOX/GestaoProjeto#1288
+**Tracking:** acme-sandbox/planejamento#1288
 
 ---
 

@@ -66,17 +66,17 @@ if [ "$BRANCH_ENTREGA" = 1 ]; then
     git commit -q -m "$msg"
   }
   commit_com "feat(homologacao): modelo HomologacaoAuditoria com autor, escopo e efeito" \
-    api/apps/pnp/migrations/0007_homologacao_auditoria.py \
-    api/apps/pnp/services/homologacao/models.py \
-    api/apps/pnp/tests/test_auditoria.py
+    api/apps/censo/migrations/0007_homologacao_auditoria.py \
+    api/apps/censo/services/homologacao/models.py \
+    api/apps/censo/tests/test_auditoria.py
   commit_com "feat(homologacao): servico idempotente com trilha acumulativa" \
-    api/apps/pnp/services/homologacao/servico.py \
-    api/apps/pnp/tests/test_homologacao.py
+    api/apps/censo/services/homologacao/servico.py \
+    api/apps/censo/tests/test_homologacao.py
   commit_com "feat(permissoes): escopo por area tematica no registry" \
-    api/apps/pnp/tests/test_permissoes_homologacao.py
+    api/apps/censo/tests/test_permissoes_homologacao.py
   commit_com "wip(api): endpoint POST /api/v2/homologacoes" \
-    api/apps/pnp/api/homologacao.py \
-    api/apps/pnp/tests/test_api_homologacao.py
+    api/apps/censo/api/homologacao.py \
+    api/apps/censo/tests/test_api_homologacao.py
 fi
 
 git status --porcelain | grep . && { echo "build.sh: árvore suja depois de montar" >&2; exit 1; }

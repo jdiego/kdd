@@ -1,10 +1,10 @@
-# pnp-ccv
+# censo
 
-Mono-repositório de orquestração. Submódulos: `api/` (pnp-ccv-backend) e
-`frontend/` (pnp-ccv-frontend).
+Mono-repositório de orquestração. Submódulos: `api/` (censo-backend) e
+`frontend/` (censo-frontend).
 
 ## Branches de integração
-- superprojeto `pnp-ccv` → `main`
+- superprojeto `censo` → `main`
 - `api` → `develop`
 - `frontend` → `develop`
 
@@ -14,5 +14,5 @@ Mono-repositório de orquestração. Submódulos: `api/` (pnp-ccv-backend) e
 
 ## Knowledge-Driven Delivery
 
-Issues live in `PNP-CCV-SANDBOX/GestaoProjeto`, which holds no code.
+Issues live in `acme-sandbox/planejamento`, which holds no code.
 Project configuration is in **`docs/kdd.md`**.

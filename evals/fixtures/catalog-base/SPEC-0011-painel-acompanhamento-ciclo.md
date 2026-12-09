@@ -3,7 +3,7 @@
 **Status:** Approved
 **Date:** 2026-08-05
 **Areas:** homologation
-**Components:** api/apps/pnp/api, api/apps/pnp/services/ciclo, frontend/src/routes/admin
+**Components:** api/apps/censo/api, api/apps/censo/services/ciclo, frontend/src/routes/admin
 **Related:** SPEC-0010
 **Supersedes:** None
 **Tracking:** None
@@ -12,7 +12,7 @@
 
 ## Contexto
 
-A coordenação do CCV acompanha o avanço do ciclo por planilha alimentada à mão,
+A coordenação central acompanha o avanço do ciclo por planilha alimentada à mão,
 e a planilha atrasa em relação à base. Nas duas últimas semanas antes do
 fechamento, a pergunta "quanto falta" é feita várias vezes por dia.
 
