@@ -47,7 +47,8 @@ graders:
     tool: Bash
     # O runner testa a regex contra a ENTRADA da ferramenta serializada em JSON,
     # onde as aspas de `python3 "$KDD"` viram \\" — por isso a barra opcional.
-    input_match: 'python3?\s+(\\?"?\$\{?KDD\}?\\?"?|\S*spec_index\.py)\s[^|;&]*?\b(check|next-id|related|rebuild)\b'
+    # O nome da variável é livre: o agente às vezes guarda o caminho em outra, como K.
+    input_match: 'python3?\s+(\\?"?\$\{?\w+\}?\\?"?|\S*spec_index\.py)\s[^|;&]*?\b(check|next-id|related|rebuild)\b'
     min: 1
     weight: 1
 
