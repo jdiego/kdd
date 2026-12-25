@@ -9,8 +9,8 @@
   "plugins": [
     {
       "name": "kdd",
-      "description": "Turns an idea, RFC, discussion or undocumented behavior into an approved repository spec, then takes that spec through catalog, conflict reconciliation, a tracking + child issue graph in the project's issue tracker, durable docs and the PR body.",
-      "version": "0.2.1",
+      "description": "Turns an idea, RFC, discussion or undocumented behavior into an approved repository spec, then takes that spec through catalog, conflict reconciliation, a tracking + child issue graph in the project's issue tracker, durable docs and the PR body. Optionally runs that graph with one agent session per PR (experimental).",
+      "version": "0.3.0",
       "source": "./",
       "category": "development",
       "author": { "name": "Diego Saraiva", "email": "diegosaraiva@gmail.com" },

@@ -4,7 +4,7 @@ Agent skills — for Claude Code, Codex, OpenCode or any agent that reads `SKILL
 one question for every piece of knowledge a project produces: does this belong in the repository,
 or in the issue tracker?
 
-Two skills today, one idea: **the repository holds the durable knowledge; the tracker
+Three skills today, one idea: **the repository holds the durable knowledge; the tracker
 holds only coordination.** A spec is the truth. An issue is a pointer to the truth plus the small
 amount of context needed to act. When those two roles blur, both rot — the issue goes stale because
 nobody updates a copy, and the spec goes stale because the real decisions ended up in issue
@@ -14,8 +14,9 @@ comments.
 |---|---|---|
 | `kdd:scribe` | an idea settled in a meeting, an RFC, a decision buried in a thread, a feature nobody documented | one approved spec, and it stops there |
 | `kdd:dispatch` | an approved spec | a stable `SPEC-NNNN` id, a conflict check against the catalog, a tracking + child issue graph in the project's issue tracker, durable docs, and the PR body |
+| `kdd:orchestrate` _(experimental)_ | a tracking issue with its children | reviewed PRs, one per unit of work, each built by a separate agent session; it never merges |
 
-They are separate because there are two human gates — approving knowledge, and approving a delivery
+The first two are separate because there are two human gates — approving knowledge, and approving a delivery
 boundary — and a cut belongs where the process already serializes through a durable artifact and a
 person. Authoring never allocates an id, touches the index, or opens an issue. Delivery never
 writes the spec.
@@ -25,6 +26,10 @@ writes the spec.
 Exploring *what* to build. Writing the implementation plan. Test-driven development, worktrees,
 code review, or opening the PR. Those are technique and project practice; KDD owns the artifacts of
 knowledge and the boundaries between them, not how the work gets done.
+
+`orchestrate` walks the issue graph, but the same line holds: worktrees, review and opening the PR
+still run through the commands your project declares. It is optional, runs only when you ask for it,
+and the other two skills do not depend on it.
 
 It also does not name the tools that do. KDD triggers on approved knowledge, whatever produced it —
 an exploration session, an RFC, a decision settled in a thread, a feature nobody documented.
@@ -42,7 +47,7 @@ Two ways in. Pick one: installing both leaves you with every skill twice.
 /plugin install kdd@kdd
 ```
 
-The skills are then invoked as `kdd:scribe` and `kdd:dispatch`.
+The skills are then invoked as `kdd:scribe`, `kdd:dispatch` and `kdd:orchestrate`.
 
 **As plain skills** — editable copies in your project, for Claude Code or any other agent that
 reads `SKILL.md` files:
@@ -51,7 +56,8 @@ reads `SKILL.md` files:
 npx skills@latest add jdiego/kdd
 ```
 
-Installed this way the skills have no `kdd:` prefix: they are just `scribe` and `dispatch`.
+Installed this way the skills have no `kdd:` prefix: they are just `scribe`, `dispatch` and
+`orchestrate`.
 Nothing in them depends on being a plugin — the catalog script is found through the skill's own
 directory, wherever the agent installed it.
 
@@ -77,6 +83,9 @@ exist deliberately: without them, a skill that always stops scores perfectly.
 with the plugin and 0.67 without, three runs each. The other 16 were measured with a hand-built
 harness during development; those results are not in this repository and cannot be rerun from it
 yet.
+
+`orchestrate` has one case, `orchestrate-plan`, which covers only the plan it proposes and has no
+measured score yet. Launching and checking sessions has no automated evaluation.
 
 > **Running a case costs usage:** about US$ 1.70 per case in the runner's estimate — six agent
 > runs plus a judge. See [`evals/README.md`](evals/README.md) before running it.
