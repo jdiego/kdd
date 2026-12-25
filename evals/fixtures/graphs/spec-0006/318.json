@@ -1,0 +1,16 @@
+{
+  "number": 318,
+  "title": "[Tarefa] - Relatório de homologações do ciclo",
+  "state": "OPEN",
+  "stateReason": null,
+  "url": "https://github.com/acme-sandbox/planejamento/issues/318",
+  "labels": [
+    {
+      "name": "kdd:delivery"
+    },
+    {
+      "name": "Backend"
+    }
+  ],
+  "body": "**Tracking:** #312 · **Spec:** [SPEC-0006 §Decisão](docs/specs/SPEC-0006-homologacao-microdados.md)\n**Depends on:** #305\n\n## O que fazer\n\nEm `api/apps/censo/services/ciclo/relatorio.py`, gerar o relatório de homologações do ciclo com o exportador da #305.\n\n## Pronto quando\n\n- [ ] O relatório lista autor, área e data de cada homologação\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_relatorio.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
+}

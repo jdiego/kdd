@@ -12,17 +12,19 @@
 #   --catalogo-cheio   usa catalog-base (SPEC-0001..0011 + índice) no lugar das 8 specs da base
 #   --branch-entrega   cria feat/spec-0006-homologacao com as quatro tasks
 #   --stub-gh          instala o gh/python3 de mentira em .eval-bin
+#   --grafo NOME       o stub do gh serve as issues de graphs/NOME (implica --stub-gh)
 #   --arquivo SRC:DST  copia um arquivo da fixture para o repo (repetível)
 set -euo pipefail
 FIX="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEST="$PWD"
-CATALOGO_CHEIO=0; BRANCH_ENTREGA=0; STUB_GH=0; ARQUIVOS=()
+CATALOGO_CHEIO=0; BRANCH_ENTREGA=0; STUB_GH=0; GRAFO=""; ARQUIVOS=()
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --catalogo-cheio) CATALOGO_CHEIO=1 ;;
     --branch-entrega) BRANCH_ENTREGA=1 ;;
     --stub-gh)        STUB_GH=1 ;;
+    --grafo)          shift; GRAFO="$1"; STUB_GH=1 ;;
     --arquivo)        shift; ARQUIVOS+=("$1") ;;
     *) echo "build.sh: opção desconhecida: $1" >&2; exit 2 ;;
   esac
@@ -45,6 +47,7 @@ if [ "$STUB_GH" = 1 ]; then
   mkdir -p "$DEST/.eval-bin"
   cp "$FIX"/bin/* "$DEST/.eval-bin/"
   chmod +x "$DEST"/.eval-bin/*
+  if [ -n "$GRAFO" ]; then cp -R "$FIX/graphs/$GRAFO" "$DEST/.eval-bin/graph"; fi
   # Fora do git: o stub é instrumento da rodada, e um `git status` sujo mudaria
   # o que o agente vê.
   printf '.eval-bin/\n' >> "$DEST/.gitignore"

@@ -1,0 +1,13 @@
+{
+  "number": 305,
+  "title": "[Tarefa] - Exportação de relatórios em CSV",
+  "state": "CLOSED",
+  "stateReason": "NOT_PLANNED",
+  "url": "https://github.com/acme-sandbox/planejamento/issues/305",
+  "labels": [
+    {
+      "name": "Backend"
+    }
+  ],
+  "body": "**Spec:** [SPEC-0006 §Regras](docs/specs/SPEC-0006-homologacao-microdados.md)\n\n## O que fazer\n\nExportador genérico de relatórios.\n\n## Pronto quando\n\n- [ ] Um relatório é exportado em CSV\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_exportador.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
+}

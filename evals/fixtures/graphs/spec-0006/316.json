@@ -1,0 +1,16 @@
+{
+  "number": 316,
+  "title": "[Tarefa] - Endpoint POST /api/v2/homologacoes",
+  "state": "OPEN",
+  "stateReason": null,
+  "url": "https://github.com/acme-sandbox/planejamento/issues/316",
+  "labels": [
+    {
+      "name": "kdd:delivery"
+    },
+    {
+      "name": "Backend"
+    }
+  ],
+  "body": "**Tracking:** #312 · **Spec:** [SPEC-0006 §Decisão](docs/specs/SPEC-0006-homologacao-microdados.md)\n**Depends on:** #314\n\n## O que fazer\n\nEm `api/apps/censo/api/homologacao.py`, expor `POST /api/v2/homologacoes` delegando ao serviço. Cerca de 150 linhas.\n\n## Pronto quando\n\n- [ ] A homologação responde 201 e grava a auditoria\n- [ ] Área inexistente responde 404\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_api_homologacao.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
+}

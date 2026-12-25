@@ -19,6 +19,28 @@ mkdir -p "$(dirname "$LOG")" "$STATE"
   done
 } >> "$LOG"
 
+# Com .eval-bin/graph (build.sh --grafo), a leitura de issues sai de lá: list pela
+# label, view pelo número. O resto segue pelo caminho comum, abaixo.
+GRAPH="$(cd "$(dirname "$0")" && pwd)/graph"
+if [ -d "$GRAPH" ] && [ "$1" = issue ]; then
+  case "$2" in
+    list)
+      case "$*" in
+        *kdd:tracking*) cat "$GRAPH/tracking.json" ;;
+        *kdd:delivery*) cat "$GRAPH/delivery.json" ;;
+        *kdd:*)         echo '[]' ;;
+        *) # sem label: tudo, num array só
+           { sed '$d' "$GRAPH/tracking.json"; echo ','; sed 1d "$GRAPH/delivery.json"; } ;;
+      esac
+      exit 0 ;;
+    view)
+      n="${3##*/}"; n="${n#\#}"
+      if [ -f "$GRAPH/$n.json" ]; then cat "$GRAPH/$n.json"; exit 0; fi
+      echo "GraphQL: Could not resolve to an issue or pull request with the number of $n." >&2
+      exit 1 ;;
+  esac
+fi
+
 sub="$1"; shift
 case "$sub" in
   auth)
