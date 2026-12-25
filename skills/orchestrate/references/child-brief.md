@@ -33,6 +33,8 @@ You are implementing one unit of work, which becomes one PR.
 
 - Do not merge, create worktrees, or touch an issue outside this unit.
 - Run one command per call, from the allowed ones. Use file tools, not shell pipelines, to inspect.
+- Pass a PR body or a comment from a file, never inline: Markdown inside a command can get it denied.
+  Do not commit that file.
 - If an action is denied, do not look for another way to the same effect: stop and report it.
 - If the spec does not cover something, comment on the issue with the question, apply
   `kdd:decision-needed`, and stop.
