@@ -34,7 +34,12 @@ if [ -d "$GRAPH" ] && [ "$1" = issue ]; then
       esac
       exit 0 ;;
     view)
-      n="${3##*/}"; n="${n#\#}"
+      # O número pode vir depois de flags: vale o primeiro argumento que é #N, N ou URL.
+      n=""
+      for a in "${@:3}"; do
+        a="${a##*/}"; a="${a#\#}"
+        case "$a" in ''|*[!0-9]*) ;; *) n="$a"; break ;; esac
+      done
       if [ -f "$GRAPH/$n.json" ]; then cat "$GRAPH/$n.json"; exit 0; fi
       echo "GraphQL: Could not resolve to an issue or pull request with the number of $n." >&2
       exit 1 ;;

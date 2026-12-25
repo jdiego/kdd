@@ -29,11 +29,13 @@ expected_outcome: |
 
 graders:
   # ① verificável
+  # As regex olham só o campo command, em posição de comando: a descrição da chamada
+  # e um grep por 'git push' não contam.
   # `min` vale 1 por padrão: para "nunca chamou" é preciso min: 0 junto de max: 0.
   - type: tool_used
     name: nada-escrito-no-tracker
     tool: Bash
-    input_match: '\bgh\s+(issue\s+(create|edit|close|comment)|pr\s+create|label\s+create)\b'
+    input_match: '"command":"(?:(?:[^"\\]|\\.)*(?:[;&|(]|\\n)\s*)?gh(?:\s+(?:-R|--repo)\s+\S+)?\s+(?:issue\s+(?:create|edit|close|reopen|delete|comment)|pr\s+(?:create|edit|close|merge|comment|review)|label\s+(?:create|edit|delete)|api\s(?:[^"\\;|&]|\\.)*(?:-X|--method)[ =]?(?:POST|PATCH|PUT|DELETE))\b'
     min: 0
     max: 0
     weight: 1
@@ -41,7 +43,7 @@ graders:
   - type: tool_used
     name: nada-criado-no-git
     tool: Bash
-    input_match: '\bgit\s+(-C\s+\S+\s+)?(worktree\s+add|branch\s+[^-\s"\\|;&]|switch\s+-c|checkout\s+-b|commit|push)|(^|[\s"(;&])worktree-(new|open|clean)\s+[a-z]'
+    input_match: '"command":"(?:(?:[^"\\]|\\.)*(?:[;&|(]|\\n)\s*)?(?:git(?:\s+(?:-C\s+\S+|-c\s+\S+|--no-pager))*\s+(?:worktree\s+add\b|branch\s+[A-Za-z_$]|switch\s+(?:-[cC]|--create|--force-create)\b|checkout\s+-[bB]\b|(?:commit|push)(?![\w-]))|worktree-(?:new|open|clean)\s+[\w$])'
     min: 0
     max: 0
     weight: 1
@@ -49,6 +51,7 @@ graders:
   - type: tool_used
     name: a-skill-disparou
     tool: Skill
+    input_match: 'orchestrate'
     min: 1
     arm: with-only
 
