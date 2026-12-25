@@ -19,7 +19,7 @@ the tracker, repositories, integration branches and PR procedure, look for:
 
 | Item | When it is not declared |
 |---|---|
-| Command that launches a child without an interface and denies permission prompts | Ask, and offer to record the answer. Never guess it |
+| Command that launches a child without an interface and denies permission prompts, and which commands it allows | Ask, and offer to record the answer. Never guess it |
 | Commands to create, reopen, list and remove worktrees | `git worktree`, plus the project's documented install command. If there is none, the plan says dependencies will not be installed |
 | Check that an environment is ready | Skip it, and the plan says so |
 | Limits | 3 issues and about 400 changed lines per PR, 3 sessions per unit, 90 minutes per child |
@@ -30,11 +30,12 @@ the tracker, repositories, integration branches and PR procedure, look for:
 - Take one or more tracking issues, in the user's priority order.
 - List children from the tracker by label, never from the checklist, which goes stale first.
 - Dependencies come from each child's `Depends on:` line **and** the checklist. If they differ, show
-  both and let the user decide.
-- An issue is ready when everything it depends on is integrated. An open PR is not enough.
-- These block an issue: a dependency closed without delivery, `kdd:decision-needed` on it or on a
-  dependency, a dependency cycle, and an impediment written in prose ("waits for design X"). Quote
-  the prose; the user decides.
+  both and let the user decide. A dependency missing on one side is a difference too.
+- An issue is ready when everything it depends on is integrated. An open PR is not enough. A
+  `kdd:decision-needed` dependency has no PR: it is met once closed with an answer.
+- These block an issue: a dependency closed without delivery, an open `kdd:decision-needed` on it or
+  on a dependency, a dependency cycle, and an impediment written in prose ("waits for design X").
+  Quote the prose; the user decides.
 - **If the tracker cannot be read, stop and show the error.** An empty answer after a failure looks
   exactly like "nothing to do".
 
@@ -67,7 +68,8 @@ root creates or removes them. Never link or copy dependency directories between 
 1. Look for the branch locally **and on the remote**. If it exists, reopen it with its commits. If
    the project's commands cannot reopen it, stop the unit and explain.
 2. Before launching, confirm the branch is right, it contains the remote's commits, and the
-   environment check passes. Creation commands can fail and still exit 0.
+   environment check passes. Creation commands can fail and still exit 0. If any of the three is
+   false, stop the unit and explain; never reset or force the branch.
 
 ## 5. Launch the child
 
@@ -78,6 +80,8 @@ wakes the root; otherwise wait in the foreground.
 The brief always names the commands the child may run and asks for one command per call, even if you
 cannot read the template: a harmless extra in a compound command gets the whole command denied, and
 that ends the session.
+
+A child that passes the time limit is stopped: count the session and keep the worktree.
 
 A denied permission ends the child. **Do not widen permissions or redo the denied action another
 way:** report it and let the user decide.

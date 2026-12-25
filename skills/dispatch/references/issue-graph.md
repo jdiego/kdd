@@ -362,6 +362,7 @@ Close a child only when the work itself stopped being needed.
 | Situation | Action |
 |---|---|
 | Child exists, unchanged | Leave it alone |
+| Child exists, no `Depends on:` line, but the checklist gives it a dependency | Add the line; mechanical |
 | Child exists, scope changed | Edit the body. Note what changed in a comment |
 | New child needed | Create it, add it to the tracking checklist |
 | Child no longer needed | Close with a comment saying why. Do not delete |
