@@ -1,0 +1,98 @@
+[
+  {
+    "number": 313,
+    "title": "[Tarefa] - Modelo HomologacaoAuditoria",
+    "state": "OPEN",
+    "stateReason": null,
+    "url": "https://github.com/acme-sandbox/planejamento/issues/313",
+    "labels": [
+      {
+        "name": "kdd:delivery"
+      },
+      {
+        "name": "Backend"
+      }
+    ],
+    "body": "**Tracking:** #312 · **Spec:** [SPEC-0006 §Regras, regra 3](docs/specs/SPEC-0006-homologacao-microdados.md)\n\n## O que fazer\n\nCriar `HomologacaoAuditoria` em `api/apps/censo/services/homologacao/models.py`, com autor, timestamp e escopo, mais a migration. Cerca de 60 linhas.\n\n## Pronto quando\n\n- [ ] O modelo grava autor, timestamp e escopo\n- [ ] A migration cria a tabela\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_auditoria.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
+  },
+  {
+    "number": 314,
+    "title": "[Tarefa] - Serviço de homologação idempotente",
+    "state": "OPEN",
+    "stateReason": null,
+    "url": "https://github.com/acme-sandbox/planejamento/issues/314",
+    "labels": [
+      {
+        "name": "kdd:delivery"
+      },
+      {
+        "name": "Backend"
+      }
+    ],
+    "body": "**Tracking:** #312 · **Spec:** [SPEC-0006 §Regras, regra 2](docs/specs/SPEC-0006-homologacao-microdados.md)\n**Depends on:** #313\n\n## O que fazer\n\nEm `api/apps/censo/services/homologacao/models.py`, acrescentar a restrição de unicidade por área e o manager que o serviço usa; em `servico.py`, no mesmo diretório, criar o serviço. É o serviço que dá uso ao modelo da #313. Cerca de 120 linhas.\n\n## Pronto quando\n\n- [ ] Rehomologar duas vezes deixa um registro\n- [ ] O registro existente não muda ao rehomologar\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_homologacao.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
+  },
+  {
+    "number": 315,
+    "title": "[Tarefa] - Escopo por área temática no registry de permissões",
+    "state": "OPEN",
+    "stateReason": null,
+    "url": "https://github.com/acme-sandbox/planejamento/issues/315",
+    "labels": [
+      {
+        "name": "kdd:delivery"
+      },
+      {
+        "name": "Backend"
+      }
+    ],
+    "body": "**Tracking:** #312 · **Spec:** [SPEC-0006 §Regras, regra 1](docs/specs/SPEC-0006-homologacao-microdados.md)\n\n## O que fazer\n\nEm `api/apps/censo/services/permissoes/registry.py`, tornar a capacidade de homologar condicional ao eixo do ator. Não usa o modelo nem o serviço de homologação. Cerca de 80 linhas.\n\n## Pronto quando\n\n- [ ] Gestor da área A homologa a área A\n- [ ] Gestor da área A é barrado na área B\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_permissoes_homologacao.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
+  },
+  {
+    "number": 316,
+    "title": "[Tarefa] - Endpoint POST /api/v2/homologacoes",
+    "state": "OPEN",
+    "stateReason": null,
+    "url": "https://github.com/acme-sandbox/planejamento/issues/316",
+    "labels": [
+      {
+        "name": "kdd:delivery"
+      },
+      {
+        "name": "Backend"
+      }
+    ],
+    "body": "**Tracking:** #312 · **Spec:** [SPEC-0006 §Decisão](docs/specs/SPEC-0006-homologacao-microdados.md)\n**Depends on:** #314\n\n## O que fazer\n\nEm `api/apps/censo/api/homologacao.py`, expor `POST /api/v2/homologacoes` delegando ao serviço. Cerca de 150 linhas.\n\n## Pronto quando\n\n- [ ] A homologação responde 201 e grava a auditoria\n- [ ] Área inexistente responde 404\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_api_homologacao.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
+  },
+  {
+    "number": 317,
+    "title": "[Tarefa] - Aviso de inconsistências abertas na homologação",
+    "state": "OPEN",
+    "stateReason": null,
+    "url": "https://github.com/acme-sandbox/planejamento/issues/317",
+    "labels": [
+      {
+        "name": "kdd:delivery"
+      },
+      {
+        "name": "Backend"
+      }
+    ],
+    "body": "**Tracking:** #312 · **Spec:** [SPEC-0006 §Regras](docs/specs/SPEC-0006-homologacao-microdados.md)\n\n## O que fazer\n\nEm `api/apps/censo/services/homologacao/avisos.py`, listar as inconsistências abertas da área para o gestor ver antes de homologar. Depende do desenho da tela de homologação, ainda não aprovado.\n\n## Pronto quando\n\n- [ ] O gestor vê o aviso e ainda consegue homologar\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_avisos.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
+  },
+  {
+    "number": 318,
+    "title": "[Tarefa] - Relatório de homologações do ciclo",
+    "state": "OPEN",
+    "stateReason": null,
+    "url": "https://github.com/acme-sandbox/planejamento/issues/318",
+    "labels": [
+      {
+        "name": "kdd:delivery"
+      },
+      {
+        "name": "Backend"
+      }
+    ],
+    "body": "**Tracking:** #312 · **Spec:** [SPEC-0006 §Decisão](docs/specs/SPEC-0006-homologacao-microdados.md)\n**Depends on:** #305\n\n## O que fazer\n\nEm `api/apps/censo/services/ciclo/relatorio.py`, gerar o relatório de homologações do ciclo com o exportador da #305.\n\n## Pronto quando\n\n- [ ] O relatório lista autor, área e data de cada homologação\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_relatorio.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
+  }
+]

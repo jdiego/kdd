@@ -8,6 +8,9 @@ plugin; the delta is what the skills add.
 evals/run.sh --case catalog-conflict -j 3
 ```
 
+`build.sh --grafo <nome>` makes the `gh` stub serve the issues in `fixtures/graphs/<nome>/`: lists by
+`kdd:*` label, views by number. Without it the stub behaves as before.
+
 ## Running it costs usage
 
 **Each case is six full agent runs** — three with the plugin, three without — plus a judge model

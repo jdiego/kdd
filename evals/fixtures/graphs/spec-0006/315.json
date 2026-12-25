@@ -1,0 +1,16 @@
+{
+  "number": 315,
+  "title": "[Tarefa] - Escopo por área temática no registry de permissões",
+  "state": "OPEN",
+  "stateReason": null,
+  "url": "https://github.com/acme-sandbox/planejamento/issues/315",
+  "labels": [
+    {
+      "name": "kdd:delivery"
+    },
+    {
+      "name": "Backend"
+    }
+  ],
+  "body": "**Tracking:** #312 · **Spec:** [SPEC-0006 §Regras, regra 1](docs/specs/SPEC-0006-homologacao-microdados.md)\n\n## O que fazer\n\nEm `api/apps/censo/services/permissoes/registry.py`, tornar a capacidade de homologar condicional ao eixo do ator. Não usa o modelo nem o serviço de homologação. Cerca de 80 linhas.\n\n## Pronto quando\n\n- [ ] Gestor da área A homologa a área A\n- [ ] Gestor da área A é barrado na área B\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_permissoes_homologacao.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
+}

@@ -302,7 +302,8 @@ changed materially, present the diff before touching the graph.
 
 **Is one tracking issue enough?** The test is independently deliverable outcomes — not size, not
 repository count. If one half shipping alone would deliver nothing, it is one effort with ordered
-children; dependencies live in the checklist, never in a split.
+children; dependencies live in each child's `Depends on:` line, mirrored in the checklist, never in
+a split.
 
 The boundary cases, labels, title conventions, templates, tracker operations and the
 idempotent-update matching rules are in **`references/issue-graph.md`**.

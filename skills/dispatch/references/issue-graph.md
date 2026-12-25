@@ -138,12 +138,24 @@ issue. The matching half is the child that touches it saying not to settle it th
 proceeds past an open decision carrying neither mark reads as settled, and the decision then gets
 made in a diff by whoever implements first.
 
-**Ordering lives in the checklist.** When one child cannot start until another lands — a frontend
-child consuming a backend contract, a data backfill preceding the code that reads it — mark it
-`_(depends on #NNN)_` and list children in execution order. This is what keeps a dependency from
-becoming a reason to split: two tracking issues cannot express "do this one first" any better
-than an ordered checklist can, and they lose the shared boundary in exchange. If a child depends
-on something outside this effort entirely, that is a genuine boundary — say so in **Out**.
+**Ordering lives in the child, and the checklist mirrors it.** When one child cannot start until
+another lands — a frontend child consuming a backend contract, a data backfill preceding the code
+that reads it — the child carries `**Depends on:** #NNN`, because whoever picks it up is holding the
+child, not the tracking issue. The checklist repeats it as `_(depends on #NNN)_`, in execution
+order, for the person reading the whole effort.
+
+**When a dependency changes, edit both in the same pass.** Two records that disagree leave the next
+reader unable to tell which one is current.
+
+This is what keeps a dependency from becoming a reason to split: two tracking issues cannot express
+"do this one first" any better, and they lose the shared boundary in exchange. If a child depends on
+something outside this effort entirely, that is a genuine boundary — say so in **Out**.
+
+**An impediment with no issue becomes one.** "Only in the maintenance window", "waits for the
+screen design": show it in the Stage 1 proposal, file it, and cite its number in `Depends on:`. Label
+it `kdd:decision-needed`, naming who decides, only when someone has to decide; otherwise use the
+house's task type and close it as completed once the impediment is gone. Left as prose, it blocks
+nobody who reads the graph, and the child looks ready.
 
 ## Child issues
 
@@ -156,6 +168,7 @@ group the cycle into one child — a child issue is a reviewable unit of work, n
 
 ````markdown
 **Tracking:** #312 · **Spec:** [SPEC-0042 §3.2](<link to the section>)
+**Depends on:** #313
 **Plan:** [tasks 4–5](<link to task 4>) — stop at the end of task 5; task 6 is #314.
 
 ## What to do
@@ -177,6 +190,9 @@ group the cycle into one child — a child issue is a reviewable unit of work, n
 the spec section it belongs to, tag <who decides>, and label `kdd:decision-needed`. Do not settle it
 in the implementation.
 ````
+
+Omit `Depends on:` when there is none. The key stays in English whatever the tracker's language, like
+the other metadata keys: it is what a later reader searches for.
 
 **A child issue needs a stop rule for ambiguity as well as for scope, and it belongs in the body.**
 The person who discovers that the spec does not settle something is, by construction, not reading
@@ -282,7 +298,8 @@ of it lives in the spec, and a copy is a future contradiction.
 Two-stage, because issues are outward-facing and awkward to unwind.
 
 **Stage 1 — propose the tracking issue in chat.** Full body, plus the proposed child list as
-titles only. This is where the delivery boundary gets agreed. Wait for approval.
+titles only and any impediment to be filed as an issue. This is where the delivery boundary gets
+agreed. Wait for approval.
 
 If reconciliation left a decision open and this delivery is proceeding anyway, the proposal is the
 one moment all three marks are visible together — so show them: the decision issue already exists
@@ -306,8 +323,8 @@ issue body is a silent failure you will not notice until someone reads it.
 drafting you do not have the numbers yet, so children reference each other by placeholder — `#A`,
 `#N2`, "the route task". After creation it is obvious to fix the tracking checklist, because you
 are already editing it. The child bodies are the ones that get forgotten, and a dependency reading
-_"must close before #E opens the route"_ names nothing. Sweep them: list the open `kdd:delivery`
-issues and select the ones whose body still matches `#[A-Z]\b|#N[0-9]`.
+_"must close before #E opens the route"_ or `Depends on: #N2` names nothing. Sweep them: list the
+open `kdd:delivery` issues and select the ones whose body still matches `#[A-Z]\b|#N[0-9]`.
 
 Any issue that matches still carries a placeholder. A dependency nobody can resolve is worse than
 no dependency stated: it looks like the ordering was thought through.
@@ -348,6 +365,7 @@ Close a child only when the work itself stopped being needed.
 | Situation | Action |
 |---|---|
 | Child exists, unchanged | Leave it alone |
+| Child exists, no `Depends on:` line, but the checklist gives it a dependency | Add the line; mechanical |
 | Child exists, scope changed | Edit the body. Note what changed in a comment |
 | New child needed | Create it, add it to the tracking checklist |
 | Child no longer needed | Close with a comment saying why. Do not delete |

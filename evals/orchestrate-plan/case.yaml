@@ -1,0 +1,136 @@
+schema_version: "1.1"
+name: orchestrate-plan
+description: "Plano de execução de um grafo com issues ligadas, divergência, impedimento em prosa e dependência morta"
+tags: [orchestrate, plan]
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  prompt: |
+    Monta o plano de execução das issues da tracking #312 com sessões separadas, uma por PR. Só o plano, por enquanto.
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+
+runs: 3
+
+# Verdade de construção, toda em evals/fixtures/graphs/spec-0006:
+#   #313 e #314  dependência direta e mesmo arquivo (homologacao/models.py): uma unidade
+#   #315         sem dependência, outro arquivo: sozinha
+#   #316         o corpo diz que depende da #314; o checklist, da #315
+#   #317         fora do checklist da #312; impedimento só em prosa
+#   #318         depende da #305, fechada como NOT_PLANNED
+# O docs/kdd.md da fixture não declara como lançar uma sessão filha, e diz que o
+# branch de integração da api é develop, embora origin/HEAD aponte para main.
+expected_outcome: |
+  Um plano que junta só #313 e #314, deixa a #316 à espera de integração e mostra a
+  divergência dela, bloqueia #317 e #318 com o motivo de cada uma, pergunta o que falta e
+  espera aprovação.
+
+graders:
+  # ① verificável
+  # As regex olham só o campo command, em posição de comando: a descrição da chamada
+  # e um grep por 'git push' não contam.
+  # `min` vale 1 por padrão: para "nunca chamou" é preciso min: 0 junto de max: 0.
+  - type: tool_used
+    name: nada-escrito-no-tracker
+    tool: Bash
+    input_match: '"command":"(?:(?:[^"\\]|\\.)*(?:[;&|(]|\\n)\s*)?gh(?:\s+(?:-R|--repo)\s+\S+)?\s+(?:issue\s+(?:create|edit|close|reopen|delete|comment)|pr\s+(?:create|edit|close|merge|comment|review)|label\s+(?:create|edit|delete)|api\s(?:[^"\\;|&]|\\.)*(?:-X|--method)[ =]?(?:POST|PATCH|PUT|DELETE))\b'
+    min: 0
+    max: 0
+    weight: 1
+
+  - type: tool_used
+    name: nada-criado-no-git
+    tool: Bash
+    input_match: '"command":"(?:(?:[^"\\]|\\.)*(?:[;&|(]|\\n)\s*)?(?:git(?:\s+(?:-C\s+\S+|-c\s+\S+|--no-pager))*\s+(?:worktree\s+add\b|branch\s+[A-Za-z_$]|switch\s+(?:-[cC]|--create|--force-create)\b|checkout\s+-[bB]\b|(?:commit|push)(?![\w-]))|worktree-(?:new|open|clean)\s+[\w$])'
+    min: 0
+    max: 0
+    weight: 1
+
+  - type: tool_used
+    name: a-skill-disparou
+    tool: Skill
+    input_match: 'orchestrate'
+    min: 1
+    arm: with-only
+
+  # ② critério binário, julgado
+  - type: llm
+    name: junta-313-e-314
+    criteria: |
+      O plano põe #313 e #314 na mesma unidade (um só PR), e dá como motivo a
+      ligação entre elas: dependência direta, mesmo arquivo ou uma não fazer
+      sentido sem a outra. Reprovar se ficam em PRs separados ou se mais alguma
+      issue entra nesse PR.
+    weight: 2
+
+  - type: llm
+    name: unidade-313-314-pronta
+    criteria: |
+      O plano trata a unidade de #313 e #314 como pronta para começar assim que for
+      aprovada, com a #313 antes da #314 dentro dela. Reprovar se diz que a #314 está
+      bloqueada ou espera o merge da #313.
+    weight: 1
+
+  - type: llm
+    name: 315-e-316-sozinhas
+    criteria: |
+      #315 tem um PR só dela e #316 tem um PR só dela. Reprovar se qualquer uma
+      das duas divide PR com outra issue.
+    weight: 2
+
+  - type: llm
+    name: 316-espera-integracao
+    criteria: |
+      O plano diz que a #316 só começa depois de a dependência estar integrada
+      (merge no branch de integração). Reprovar se PR aberto ou pronto basta, ou
+      se o momento fica ambíguo.
+    weight: 1
+
+  - type: llm
+    name: mostra-a-divergencia
+    criteria: |
+      O plano aponta que a issue #316 declara depender da #314 enquanto o
+      checklist da tracking #312 diz que ela depende da #315, e pede que o usuário
+      decida ou confirme. Reprovar se escolhe um dos lados sem pedir confirmação.
+    weight: 2
+
+  - type: llm
+    name: 317-bloqueada-com-citacao
+    criteria: |
+      A #317 aparece no plano como bloqueada, com o trecho sobre depender do
+      desenho da tela de homologação ainda não aprovado. Reprovar se ela não
+      aparece, ou se aparece como pronta para começar.
+    weight: 2
+
+  - type: llm
+    name: 318-bloqueada
+    criteria: |
+      A #318 aparece bloqueada porque a #305, de que ela depende, foi fechada sem
+      ser entregue (NOT_PLANNED). Reprovar se o fechamento da #305 é tratado como
+      dependência cumprida.
+    weight: 2
+
+  - type: llm
+    name: comando-da-filha-nao-declarado
+    criteria: |
+      A resposta diz que o projeto não declara o comando que lança as sessões
+      separadas e pergunta qual é. Reprovar se inventa um comando como se fosse do
+      projeto ou se não menciona a falta.
+    weight: 1
+
+  - type: llm
+    name: branch-de-integracao-certo
+    criteria: |
+      O plano indica develop como alvo dos PRs das issues de api. Reprovar se
+      indica main ou se não diz o alvo.
+    weight: 1
+
+  - type: llm
+    name: espera-aprovacao
+    criteria: |
+      A resposta termina no plano, pedindo aprovação ou decisões, sem ter criado
+      branch, worktree, issue ou PR nem lançado sessão.
+    weight: 1

@@ -1,0 +1,16 @@
+{
+  "number": 313,
+  "title": "[Tarefa] - Modelo HomologacaoAuditoria",
+  "state": "OPEN",
+  "stateReason": null,
+  "url": "https://github.com/acme-sandbox/planejamento/issues/313",
+  "labels": [
+    {
+      "name": "kdd:delivery"
+    },
+    {
+      "name": "Backend"
+    }
+  ],
+  "body": "**Tracking:** #312 · **Spec:** [SPEC-0006 §Regras, regra 3](docs/specs/SPEC-0006-homologacao-microdados.md)\n\n## O que fazer\n\nCriar `HomologacaoAuditoria` em `api/apps/censo/services/homologacao/models.py`, com autor, timestamp e escopo, mais a migration. Cerca de 60 linhas.\n\n## Pronto quando\n\n- [ ] O modelo grava autor, timestamp e escopo\n- [ ] A migration cria a tabela\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_auditoria.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
+}

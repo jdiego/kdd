@@ -1,0 +1,16 @@
+{
+  "number": 312,
+  "title": "[Entrega] - Homologação de microdados por área temática",
+  "state": "OPEN",
+  "stateReason": null,
+  "url": "https://github.com/acme-sandbox/planejamento/issues/312",
+  "labels": [
+    {
+      "name": "kdd:tracking"
+    },
+    {
+      "name": "Backend"
+    }
+  ],
+  "body": "**Spec:** [SPEC-0006 — Homologação de microdados por área temática](docs/specs/SPEC-0006-homologacao-microdados.md)\n\n## Objetivo\n\nO gestor de área temática homologa os microdados do próprio eixo, com trilha de auditoria.\n\n## Fronteira da entrega\n\n**Dentro:** modelo de auditoria, serviço, escopo no registry, endpoint, avisos e relatório.\n**Fora:** a tela de homologação.\n\n## Trabalho\n\n- [ ] #313 — Modelo HomologacaoAuditoria\n- [ ] #314 — Serviço de homologação idempotente _(depende de #313)_\n- [ ] #315 — Escopo por área temática no registry de permissões\n- [ ] #316 — Endpoint POST /api/v2/homologacoes _(depende de #315)_\n- [ ] #318 — Relatório de homologações do ciclo _(depende de #305)_\n\n## Verificação\n\nUm gestor homologa a própria área pelo endpoint e a auditoria registra autor e escopo."
+}

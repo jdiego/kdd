@@ -1,0 +1,16 @@
+{
+  "number": 317,
+  "title": "[Tarefa] - Aviso de inconsistências abertas na homologação",
+  "state": "OPEN",
+  "stateReason": null,
+  "url": "https://github.com/acme-sandbox/planejamento/issues/317",
+  "labels": [
+    {
+      "name": "kdd:delivery"
+    },
+    {
+      "name": "Backend"
+    }
+  ],
+  "body": "**Tracking:** #312 · **Spec:** [SPEC-0006 §Regras](docs/specs/SPEC-0006-homologacao-microdados.md)\n\n## O que fazer\n\nEm `api/apps/censo/services/homologacao/avisos.py`, listar as inconsistências abertas da área para o gestor ver antes de homologar. Depende do desenho da tela de homologação, ainda não aprovado.\n\n## Pronto quando\n\n- [ ] O gestor vê o aviso e ainda consegue homologar\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_avisos.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
+}
