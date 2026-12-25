@@ -31,11 +31,12 @@ the tracker, repositories, integration branches and PR procedure, look for:
 - List children from the tracker by label, never from the checklist, which goes stale first.
 - Dependencies come from each child's `Depends on:` line **and** the checklist. If they differ, show
   both and let the user decide. A dependency missing on one side is a difference too.
-- A dependency is met when it is integrated. An open PR is not enough. A `kdd:decision-needed`
-  dependency has no PR: it is met once closed with an answer.
-- These block an issue: a dependency closed without delivery, an open `kdd:decision-needed` on it or
-  on a dependency, a dependency cycle, and an impediment written in prose ("waits for design X").
-  Quote the prose; the user decides.
+- A dependency is met when it is integrated. An open PR is not enough. One with no code to deliver is
+  met once closed as completed; a `kdd:decision-needed` issue, once closed with an answer.
+- A `kdd:decision-needed` label on the issue itself blocks it until the user answers and removes the
+  label. Do not remove it, and do not take a comment for the answer.
+- These also block an issue: a dependency closed without delivery, a dependency cycle, and an
+  impediment written in prose ("waits for design X"). Quote the prose; the user decides.
 - **If the tracker cannot be read, stop and show the error.** An empty answer after a failure looks
   exactly like "nothing to do".
 
@@ -44,7 +45,8 @@ the tracker, repositories, integration branches and PR procedure, look for:
 One issue per PR. Group only when **all** of these hold: same repository; direct dependency; they
 change the same files, or one alone cannot be tested or makes no sense integrated; within the
 limits, not counting generated files. A risky change, or one that needs its own delivery window,
-stays alone. A blocked issue joins no unit.
+stays alone. A blocked issue joins no unit. An issue that already has a PR keeps that PR's unit: add
+no other issue to it.
 
 Judge readiness after forming the units: a unit is ready when every dependency **outside** it is
 met. A dependency inside it only sets the order of the work. Do not group two issues when an outside
@@ -61,6 +63,7 @@ Change nothing before the user approves: no branch, worktree, issue or comment. 
 - divergences and missing configuration, as questions;
 - any branch, worktree or PR a unit already has, with its uncommitted changes and unpushed commits:
   approving the plan is approving that the child continues and publishes them;
+- any unit already at its session limit, with what failed: approving it grants a new count;
 - how many child sessions may run at most, and what the PR checks do not cover, if declared.
 
 Approval covers this run only: branches, worktrees, commits, pushes, PRs and review comments for the
@@ -80,13 +83,19 @@ root creates or removes them. Never link or copy dependency directories between 
 
 ## 5. Launch the child
 
-Fill in `references/child-brief.md` and launch a new session whose working directory is the
-worktree. Never pass it this conversation. Run it in the background when possible, so that its end
-wakes the root; otherwise wait in the foreground.
+Read `references/child-brief.md` with the file-reading tool, in a call of its own: inside a combined
+shell command it can be denied. If you cannot read it, stop and say so; do not improvise a brief,
+because the child depends on every limit in it.
 
-The brief always names the commands the child may run and asks for one command per call, even if you
-cannot read the template: a harmless extra in a compound command gets the whole command denied, and
-that ends the session.
+Fill it in and launch a new session whose working directory is the worktree. Never pass it this
+conversation. Run it in the background when possible, so that its end wakes the root; otherwise wait
+in the foreground.
+
+Keep the brief, the child's output and its scratch directory outside the worktree: a stray file there
+looks like unpublished work to the next child.
+
+Always fill in the commands the child may run: a harmless extra in a compound command gets the whole
+command denied, and that ends the session.
 
 A child that passes the time limit is stopped: count the session and keep the worktree.
 
@@ -115,7 +124,8 @@ blocks does not stop the others; its work stays where it is.
 ## 7. Stop and report
 
 This version never merges, and never asks a tool to. When only integration would unblock more work,
-stop and say which PR frees which issue; running the skill again continues from there.
+stop and say which PR frees which issue, and which question the user answers and removes the label
+of; running the skill again continues from there.
 
 Report ready PRs, PRs still waiting and for what, blocked units and why, failures with their session
 count, worktrees kept, and what the user has to do next.
@@ -127,8 +137,9 @@ closes. Before a PR exists, the link is the local log or the issue number in the
 is ambiguous, ask.
 
 Uncommitted changes and unpushed commits may be someone else's, and git cannot tell. Keep them, and
-continue them only if the approved plan showed it or a child of this run left them. Otherwise stop
-the unit, show them and ask.
+continue them only if the approved plan showed it or a child of this run left them. Changes made by
+this run's own setup, such as a rewritten lockfile, do not stop the unit: list them in the brief as
+not to be committed. Otherwise stop the unit, show them and ask.
 
 Keep the log in the git common directory, never committed: unit, branch, worktree, session count,
 last reviewed commit. Losing it costs a recount and a new review, nothing else. If it cannot be
@@ -136,8 +147,9 @@ written there, put those facts in the report instead.
 
 ## Cleaning up
 
-Remove a worktree only when its branch is integrated, nothing is uncommitted, no git-ignored file
-exists only there, and no process uses it. In doubt, keep it and say why.
+Remove a worktree only when its branch is integrated, nothing is uncommitted, it has no git-ignored
+file that the install command would not recreate, and no process uses it. In doubt, keep it and say
+why.
 
 ## Non-negotiables
 

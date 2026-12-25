@@ -1,6 +1,7 @@
 # `kdd:orchestrate`: executar as issues aprovadas, um PR por vez
 
-**Situação:** aprovada em 2026-12-24, emendada em 2026-12-25 (regras 3, 4, 7, 11, 27, 28 e 33)
+**Situação:** aprovada em 2026-12-24, emendada em 2026-12-25 (regras 3, 4, 7, 9, 11, 14, 20, 21, 24,
+25, 27, 28, 29 e 33)
 
 ## Contexto
 
@@ -48,23 +49,26 @@ integração do repositório.
    elas; mexem nos mesmos arquivos, ou uma sozinha não pode ser testada ou não faz sentido
    integrada; no máximo 3 issues e cerca de 400 linhas alteradas, sem contar arquivo gerado. Issue
    bloqueada não entra em unidade, e duas issues não se juntam se uma de fora fica entre elas: a
-   unidade esperaria por si mesma.
+   unidade esperaria por si mesma. Issue que já tem PR fica na unidade desse PR, que não recebe outra.
 8. Mudança arriscada ou que exige janela própria de entrega fica sozinha na unidade.
-9. A filha separa os commits por issue. Se o diff passar do limite, ela para na próxima fronteira
-   entre issues; as que sobram viram outra unidade, que depende desta.
+9. A filha separa os commits por issue. Se o diff passar do limite, ela termina a issue em curso, não
+   começa a próxima e abre o PR com as prontas; as que sobram viram outra unidade, que depende desta.
 10. Uma issue que sozinha passa do limite não é dividida: a filha termina, e a ROOT avisa.
 
 **Dependências**
 
 11. A prontidão é da unidade: ela está pronta quando todas as dependências de fora estão integradas,
-    ou respondidas, no caso de `kdd:decision-needed`. PR aberto não basta. Dependência interna só
+    fechadas como concluídas, se não têm código a entregar, ou fechadas com resposta, no caso de
+    `kdd:decision-needed`. PR aberto não basta. Dependência interna só
     define a ordem do trabalho.
 12. As filhas vêm do tracker, pela label, nunca do checklist da tracking. As dependências vêm da
     linha `Depends on:` no corpo da filha e do checklist; se os dois divergirem, o plano mostra a
     divergência e o usuário decide.
 13. Impedimento escrito em prosa ("depende do desenho X", "só na janela Y") aparece no plano, com o
     trecho citado, e bloqueia a unidade até o usuário decidir.
-14. Issue com `kdd:decision-needed`, ou fechada sem entrega, bloqueia quem depende dela.
+14. Issue com `kdd:decision-needed` está bloqueada até o usuário responder e remover a label; a ROOT
+    não a remove nem toma comentário por resposta. Issue fechada sem entrega bloqueia quem depende
+    dela.
 
 **Worktrees**
 
@@ -81,12 +85,13 @@ integração do repositório.
     branch é o certo, contém os commits do remoto e o ambiente está pronto, pela checagem que o
     projeto declarar.
 20. Uma worktree só é removida com o branch integrado, sem mudança pendente, sem arquivo ignorado
-    pelo git que só exista nela e sem processo em uso. Na dúvida, fica, e o relatório diz por quê.
+    pelo git que a instalação não recrie e sem processo em uso. Na dúvida, fica, e o relatório diz por quê.
 
 **Sessão filha**
 
 21. Cada unidade começa numa sessão nova, com o diretório de trabalho na worktree. A filha recebe as
-    instruções de `references/child-brief.md` preenchidas, nunca a conversa da ROOT.
+    instruções de `references/child-brief.md` preenchidas, nunca a conversa da ROOT. O brief traz o
+    caminho da configuração do projeto e uma pasta fora da worktree para arquivos auxiliares.
 22. A filha roda como processo sem interface, pelo comando que o projeto declara, e o fim do
     processo avisa a ROOT. Se o agente não executa comandos em background, a ROOT espera em
     primeiro plano.
@@ -94,9 +99,9 @@ integração do repositório.
     ROOT não amplia permissões nem refaz a ação por outro caminho.
 24. A filha segue o fluxo do projeto: implementa, testa, faz commits, prepara o corpo com o
     `dispatch` e abre o PR pelo procedimento do projeto. Ela não integra, não cria worktree e não
-    mexe em issue de outra unidade.
+    mexe em issue de outra unidade, nem reescreve commit já publicado.
 25. Se a spec não cobre algo, vale a regra que já está na issue filha: parar, comentar e aplicar
-    `kdd:decision-needed`.
+    `kdd:decision-needed`. O usuário responde e remove a label.
 
 **Conferência**
 
@@ -109,7 +114,8 @@ integração do repositório.
 28. Correção acontece na mesma worktree e no mesmo PR, em sessão nova ou retomada. A filha recebe o
     link do PR existente e o atualiza, em vez de abrir outro.
 29. Cada unidade tem no máximo 3 sessões, contando a primeira. A mesma falha duas vezes, sem mudança
-    no diff, encerra antes.
+    no diff, encerra antes. Numa nova execução, o plano mostra a unidade que chegou ao limite, e
+    aprová-la dá uma contagem nova.
 30. Unidade que falha ou bloqueia não para as outras. O trabalho dela é preservado.
 
 **Integração**
@@ -123,7 +129,8 @@ integração do repositório.
 33. O estado é derivado a cada volta do tracker, dos PRs e do git. Não há arquivo de estado com
     autoridade, nem estado que exista só na conversa. O git não diz de quem é uma mudança sem commit
     ou um commit não publicado: a ROOT os preserva, e só continua o que o plano aprovado mostrou ou o
-    que uma filha desta execução deixou. No resto, a unidade para e a ROOT pergunta.
+    que uma filha desta execução deixou. Mudança feita pelo próprio preparo da worktree não para a
+    unidade nem entra em commit. No resto, a unidade para e a ROOT pergunta.
 34. O PR se liga às issues pelas referências de fechamento. Antes de existir PR, a ligação vem do
     registro local e do número da primeira issue no nome do branch. Se for ambígua, a ROOT pergunta.
 35. O registro local fica no diretório comum do git, fora do versionamento. Guarda unidade, branch,
@@ -154,9 +161,10 @@ filha, a ROOT pergunta e se oferece para registrar; não adivinha.
 - `skills/orchestrate/SKILL.md`, em inglês, com cerca de 120 linhas.
 - `skills/orchestrate/references/child-brief.md`: o modelo de instruções da filha.
 - `dispatch`: o modelo de issue filha ganha a linha `Depends on: #N`, e impedimento sem issue vira
-  `kdd:decision-needed`.
-- `README.md`: três skills; um parágrafo dizendo que a `orchestrate` executa o grafo, mas worktree,
-  revisão e abertura de PR continuam com os comandos do projeto; e o aviso de experimental.
+  issue: `kdd:decision-needed` quando alguém precisa decidir, tarefa comum nos outros casos. Ela
+  aparece na proposta antes de ser criada.
+- `README.md`: três skills; um parágrafo dizendo que a `orchestrate` executa o grafo, mas worktree
+  e abertura de PR continuam com os comandos do projeto; e o aviso de experimental.
 - `evals/`: um caso para o plano, com impedimento em prosa, checklist divergente e issues que devem
   e não devem se juntar. A execução fica sem avaliação automática, e o README diz isso.
 - Versão 0.3.0.

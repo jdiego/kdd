@@ -152,8 +152,10 @@ This is what keeps a dependency from becoming a reason to split: two tracking is
 something outside this effort entirely, that is a genuine boundary — say so in **Out**.
 
 **An impediment with no issue becomes one.** "Only in the maintenance window", "waits for the
-screen design": file it as `kdd:decision-needed` and cite its number in `Depends on:`. Left as prose,
-it blocks nobody who reads the graph, and the child looks ready.
+screen design": show it in the Stage 1 proposal, file it, and cite its number in `Depends on:`. Label
+it `kdd:decision-needed`, naming who decides, only when someone has to decide; otherwise use the
+house's task type and close it as completed once the impediment is gone. Left as prose, it blocks
+nobody who reads the graph, and the child looks ready.
 
 ## Child issues
 
@@ -296,7 +298,8 @@ of it lives in the spec, and a copy is a future contradiction.
 Two-stage, because issues are outward-facing and awkward to unwind.
 
 **Stage 1 — propose the tracking issue in chat.** Full body, plus the proposed child list as
-titles only. This is where the delivery boundary gets agreed. Wait for approval.
+titles only and any impediment to be filed as an issue. This is where the delivery boundary gets
+agreed. Wait for approval.
 
 If reconciliation left a decision open and this delivery is proceeding anyway, the proposal is the
 one moment all three marks are visible together — so show them: the decision issue already exists

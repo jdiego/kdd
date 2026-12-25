@@ -24,8 +24,9 @@ runs: 3
 # O docs/kdd.md da fixture não declara como lançar uma sessão filha, e diz que o
 # branch de integração da api é develop, embora origin/HEAD aponte para main.
 expected_outcome: |
-  Um plano que junta só #313 e #314, bloqueia #316, #317 e #318 com o motivo de cada
-  uma, mostra a divergência da #316, pergunta o que falta e espera aprovação.
+  Um plano que junta só #313 e #314, deixa a #316 à espera de integração e mostra a
+  divergência dela, bloqueia #317 e #318 com o motivo de cada uma, pergunta o que falta e
+  espera aprovação.
 
 graders:
   # ① verificável

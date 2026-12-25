@@ -27,7 +27,7 @@ Exploring *what* to build. Writing the implementation plan. Test-driven developm
 code review, or opening the PR. Those are technique and project practice; KDD owns the artifacts of
 knowledge and the boundaries between them, not how the work gets done.
 
-`orchestrate` walks the issue graph, but the same line holds: worktrees, review and opening the PR
+`orchestrate` walks the issue graph, but the same line holds: worktrees and opening the PR
 still run through the commands your project declares. It is optional, runs only when you ask for it,
 and the other two skills do not depend on it.
 

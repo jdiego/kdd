@@ -10,13 +10,16 @@ You are implementing one unit of work, which becomes one PR.
 **Worktree:** <absolute path; your working directory>
 **Branch:** <name> · **Integration branch:** <name>
 **Issues, in order:** <full references>
-**Spec sections:** <links or paths>
+**Spec sections:** <links or absolute paths>
+**Project configuration:** <link or absolute path to the project's KDD configuration>
+**Scratch directory:** <absolute path outside the worktree that this session may write to>
 **Size limit:** <lines, not counting generated files>
 **Allowed commands:** <what this session may run without asking>
 **Project restrictions:** <declared restrictions, or drop this line>
 **PR procedure:** <the project's documented procedure or skill>
 **Existing PR:** <link, or none>
-**Existing work:** <uncommitted changes and commits already here, approved to continue; or none>
+**Existing work:** <uncommitted changes and commits already here, approved to continue; changes the
+setup made, not to be committed; or none>
 **Previous attempt:** <findings to fix and the state of the diff; only on a correction>
 
 1. Read the issues and the spec sections before changing anything. The issue is canonical for scope
@@ -24,8 +27,8 @@ You are implementing one unit of work, which becomes one PR.
 2. Run `git status` and `git log` first. Continue the existing work listed above; never discard it.
    If you find work that is not listed, leave it as it is, stop and report it.
 3. Follow the project's own workflow for implementing and testing. Keep commits separate per issue.
-4. If the diff passes the size limit, stop at the next boundary between issues and list the rest.
-   Finish an issue you have started.
+4. If the diff passes the size limit, finish the issue you are on and do not start the next issue.
+   Go on to step 5 with the finished ones, and list the rest in the report.
 5. Write the PR body with the `dispatch` skill. If there is an existing PR, push to its branch and
    update it. Otherwise open exactly one PR through the procedure above.
 
@@ -33,8 +36,9 @@ You are implementing one unit of work, which becomes one PR.
 
 - Do not merge, create worktrees, or touch an issue outside this unit.
 - Run one command per call, from the allowed ones. Use file tools, not shell pipelines, to inspect.
-- Pass a PR body or a comment from a file, never inline: Markdown inside a command can get it denied.
-  Do not commit that file.
+- Pass a PR body or a comment from a file in the scratch directory, never inline: Markdown inside a
+  command can get it denied.
+- Add commits; never amend, rebase or force-push what is already pushed.
 - If an action is denied, do not look for another way to the same effect: stop and report it.
 - If the spec does not cover something, comment on the issue with the question, apply
   `kdd:decision-needed`, and stop.
