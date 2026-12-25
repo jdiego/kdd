@@ -1,6 +1,6 @@
 # `kdd:orchestrate`: executar as issues aprovadas, um PR por vez
 
-**Situação:** aprovada em 2026-12-24
+**Situação:** aprovada em 2026-12-24, emendada em 2026-12-25 (regras 3, 4, 7, 11, 27, 28 e 33)
 
 ## Contexto
 
@@ -33,9 +33,12 @@ integração do repositório.
 2. A entrada é uma ou mais tracking issues, na ordem de prioridade dada pelo usuário.
 3. Toda execução começa pelo plano, sem alterar nada. Ele mostra as unidades e o motivo de cada
    agrupamento, a ordem, o que está bloqueado e por quê, o número máximo de sessões filhas e o que a
-   verificação do PR não cobre, quando o projeto declara isso.
+   verificação do PR não cobre, quando o projeto declara isso. Mostra também o branch, a worktree ou
+   o PR que uma unidade já tenha, com mudanças sem commit e commits não publicados.
 4. Nada é criado antes de o usuário aprovar o plano. A aprovação vale para aquela execução e
-   autoriza branches, worktrees, commits, push, PRs e comentários de revisão das unidades listadas.
+   autoriza branches, worktrees, commits, push, PRs e comentários de revisão das unidades listadas,
+   além da pergunta com `kdd:decision-needed` da regra 25. Autoriza também continuar e publicar o
+   trabalho existente que o plano mostrou.
 5. Pedir só o plano é um uso completo da skill.
 
 **Unidades**
@@ -43,7 +46,9 @@ integração do repositório.
 6. O padrão é uma issue por PR.
 7. Issues só se juntam quando todas as condições valem: mesmo repositório; dependência direta entre
    elas; mexem nos mesmos arquivos, ou uma sozinha não pode ser testada ou não faz sentido
-   integrada; no máximo 3 issues e cerca de 400 linhas alteradas, sem contar arquivo gerado.
+   integrada; no máximo 3 issues e cerca de 400 linhas alteradas, sem contar arquivo gerado. Issue
+   bloqueada não entra em unidade, e duas issues não se juntam se uma de fora fica entre elas: a
+   unidade esperaria por si mesma.
 8. Mudança arriscada ou que exige janela própria de entrega fica sozinha na unidade.
 9. A filha separa os commits por issue. Se o diff passar do limite, ela para na próxima fronteira
    entre issues; as que sobram viram outra unidade, que depende desta.
@@ -51,7 +56,9 @@ integração do repositório.
 
 **Dependências**
 
-11. Uma issue está pronta quando todas as dependências dela estão integradas. PR aberto não basta.
+11. A prontidão é da unidade: ela está pronta quando todas as dependências de fora estão integradas,
+    ou respondidas, no caso de `kdd:decision-needed`. PR aberto não basta. Dependência interna só
+    define a ordem do trabalho.
 12. As filhas vêm do tracker, pela label, nunca do checklist da tracking. As dependências vêm da
     linha `Depends on:` no corpo da filha e do checklist; se os dois divergirem, o plano mostra a
     divergência e o usuário decide.
@@ -95,9 +102,12 @@ integração do repositório.
 
 26. O relato da filha não é evidência. A ROOT confere o diff contra o "Pronto quando" de cada issue
     e o resultado real dos checks.
-27. Uma revisão em contexto novo, sem a conversa da filha, precede o "PR pronto". Os achados ficam
-    no PR.
-28. Correção acontece na mesma worktree e no mesmo PR, em sessão nova ou retomada.
+27. Um PR está pronto quando o "Pronto quando" de cada issue foi atendido, os checks terminaram e
+    passaram, e uma revisão do commit atual, em contexto novo e sem a conversa da filha, não deixou
+    achado bloqueante. Commit novo exige nova revisão. Check que não termina no tempo limite deixa o
+    PR em espera; repositório sem checks é dito no relatório. Os achados ficam no PR.
+28. Correção acontece na mesma worktree e no mesmo PR, em sessão nova ou retomada. A filha recebe o
+    link do PR existente e o atualiza, em vez de abrir outro.
 29. Cada unidade tem no máximo 3 sessões, contando a primeira. A mesma falha duas vezes, sem mudança
     no diff, encerra antes.
 30. Unidade que falha ou bloqueia não para as outras. O trabalho dela é preservado.
@@ -111,7 +121,9 @@ integração do repositório.
 **Estado e retomada**
 
 33. O estado é derivado a cada volta do tracker, dos PRs e do git. Não há arquivo de estado com
-    autoridade, nem estado que exista só na conversa.
+    autoridade, nem estado que exista só na conversa. O git não diz de quem é uma mudança sem commit
+    ou um commit não publicado: a ROOT os preserva, e só continua o que o plano aprovado mostrou ou o
+    que uma filha desta execução deixou. No resto, a unidade para e a ROOT pergunta.
 34. O PR se liga às issues pelas referências de fechamento. Antes de existir PR, a ligação vem do
     registro local e do número da primeira issue no nome do branch. Se for ambígua, a ROOT pergunta.
 35. O registro local fica no diretório comum do git, fora do versionamento. Guarda unidade, branch,
@@ -200,6 +212,9 @@ dispara e se alguma pessoa terá lido o código.
   projeto declara a checagem.
 - Encerrar a ROOT ou a filha no meio e rodar de novo não duplica PR nem perde commit ou mudança
   pendente.
+- Mudança pendente que o plano não mostrou não entra em commit nem em PR sem confirmação.
+- Corrigir uma unidade que já tem PR atualiza esse PR.
+- PR com check pendente, ou com commit posterior à revisão, não é relatado como pronto.
 - Uma filha com permissão negada termina com relato, sem ficar à espera.
 - Nenhuma worktree com trabalho não integrado é removida.
 - Nada publicado indica uso de IA.

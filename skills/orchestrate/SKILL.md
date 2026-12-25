@@ -31,8 +31,8 @@ the tracker, repositories, integration branches and PR procedure, look for:
 - List children from the tracker by label, never from the checklist, which goes stale first.
 - Dependencies come from each child's `Depends on:` line **and** the checklist. If they differ, show
   both and let the user decide. A dependency missing on one side is a difference too.
-- An issue is ready when everything it depends on is integrated. An open PR is not enough. A
-  `kdd:decision-needed` dependency has no PR: it is met once closed with an answer.
+- A dependency is met when it is integrated. An open PR is not enough. A `kdd:decision-needed`
+  dependency has no PR: it is met once closed with an answer.
 - These block an issue: a dependency closed without delivery, an open `kdd:decision-needed` on it or
   on a dependency, a dependency cycle, and an impediment written in prose ("waits for design X").
   Quote the prose; the user decides.
@@ -44,7 +44,11 @@ the tracker, repositories, integration branches and PR procedure, look for:
 One issue per PR. Group only when **all** of these hold: same repository; direct dependency; they
 change the same files, or one alone cannot be tested or makes no sense integrated; within the
 limits, not counting generated files. A risky change, or one that needs its own delivery window,
-stays alone.
+stays alone. A blocked issue joins no unit.
+
+Judge readiness after forming the units: a unit is ready when every dependency **outside** it is
+met. A dependency inside it only sets the order of the work. Do not group two issues when an outside
+issue stands between them (A, then X, then B): the unit would wait for itself.
 
 An issue that exceeds the limit by itself is not split: it runs, and the report says so.
 
@@ -55,10 +59,13 @@ Change nothing before the user approves: no branch, worktree, issue or comment. 
 - each unit, its repository and target branch, and the reason for any grouping;
 - the order, and every blocked issue with its reason;
 - divergences and missing configuration, as questions;
+- any branch, worktree or PR a unit already has, with its uncommitted changes and unpushed commits:
+  approving the plan is approving that the child continues and publishes them;
 - how many child sessions may run at most, and what the PR checks do not cover, if declared.
 
 Approval covers this run only: branches, worktrees, commits, pushes, PRs and review comments for the
-listed units. Asking only for the plan is a complete use of this skill.
+listed units and, when the spec leaves a gap, a question with `kdd:decision-needed` on their issues.
+Asking only for the plan is a complete use of this skill.
 
 ## 4. Prepare the worktree
 
@@ -97,6 +104,11 @@ still exits 0. Neither is evidence.
 3. Fix in the same worktree and PR, with a new or resumed child. Stop at the session limit, or
    earlier when the same failure repeats with no change in the diff.
 
+A PR is **ready** when every "Done when" holds, its checks have finished and passed, and a review of
+its current commit left no blocking finding. A new commit needs a new review. If checks are still
+running, wait up to the child's time limit, then report the PR as waiting, not ready. If the
+repository has no checks, say so in the report.
+
 Issues the child left out for size become a new unit that depends on this one. A unit that fails or
 blocks does not stop the others; its work stays where it is.
 
@@ -105,14 +117,18 @@ blocks does not stop the others; its work stays where it is.
 This version never merges, and never asks a tool to. When only integration would unblock more work,
 stop and say which PR frees which issue; running the skill again continues from there.
 
-Report ready PRs, blocked units and why, failures with their session count, worktrees kept, and what
-the user has to do next.
+Report ready PRs, PRs still waiting and for what, blocked units and why, failures with their session
+count, worktrees kept, and what the user has to do next.
 
 ## Resuming
 
 Derive the state from the tracker, the PRs and git on every pass. A PR belongs to the issues it
 closes. Before a PR exists, the link is the local log or the issue number in the branch name; if that
-is ambiguous, ask. An existing worktree with uncommitted changes is work in progress: continue it.
+is ambiguous, ask.
+
+Uncommitted changes and unpushed commits may be someone else's, and git cannot tell. Keep them, and
+continue them only if the approved plan showed it or a child of this run left them. Otherwise stop
+the unit, show them and ask.
 
 Keep the log in the git common directory, never committed: unit, branch, worktree, session count,
 last reviewed commit. Losing it costs a recount and a new review, nothing else. If it cannot be

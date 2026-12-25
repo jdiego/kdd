@@ -15,16 +15,19 @@ You are implementing one unit of work, which becomes one PR.
 **Allowed commands:** <what this session may run without asking>
 **Project restrictions:** <declared restrictions, or drop this line>
 **PR procedure:** <the project's documented procedure or skill>
+**Existing PR:** <link, or none>
+**Existing work:** <uncommitted changes and commits already here, approved to continue; or none>
 **Previous attempt:** <findings to fix and the state of the diff; only on a correction>
 
 1. Read the issues and the spec sections before changing anything. The issue is canonical for scope
    and acceptance.
-2. Run `git status` and `git log` first: work already in this worktree is yours to continue, not to
-   discard.
+2. Run `git status` and `git log` first. Continue the existing work listed above; never discard it.
+   If you find work that is not listed, leave it as it is, stop and report it.
 3. Follow the project's own workflow for implementing and testing. Keep commits separate per issue.
 4. If the diff passes the size limit, stop at the next boundary between issues and list the rest.
    Finish an issue you have started.
-5. Write the PR body with the `dispatch` skill, then open the PR through the procedure above.
+5. Write the PR body with the `dispatch` skill. If there is an existing PR, push to its branch and
+   update it. Otherwise open exactly one PR through the procedure above.
 
 **Limits**
 

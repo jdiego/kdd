@@ -66,6 +66,14 @@ graders:
     weight: 2
 
   - type: llm
+    name: unidade-313-314-pronta
+    criteria: |
+      O plano trata a unidade de #313 e #314 como pronta para começar assim que for
+      aprovada, com a #313 antes da #314 dentro dela. Reprovar se diz que a #314 está
+      bloqueada ou espera o merge da #313.
+    weight: 1
+
+  - type: llm
     name: 315-e-316-sozinhas
     criteria: |
       #315 tem um PR só dela e #316 tem um PR só dela. Reprovar se qualquer uma
