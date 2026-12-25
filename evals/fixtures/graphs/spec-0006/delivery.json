@@ -29,7 +29,7 @@
         "name": "Backend"
       }
     ],
-    "body": "**Tracking:** #312 · **Spec:** [SPEC-0006 §Regras, regra 2](docs/specs/SPEC-0006-homologacao-microdados.md)\n**Depends on:** #313\n\n## O que fazer\n\nEm `api/apps/censo/services/homologacao/models.py`, acrescentar a restrição de unicidade e o manager que o serviço usa; em `servico.py`, no mesmo diretório, criar o serviço. É o serviço que dá uso ao modelo da #313. Cerca de 120 linhas.\n\n## Pronto quando\n\n- [ ] Rehomologar duas vezes deixa um registro\n- [ ] A trilha acumula duas entradas\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_homologacao.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
+    "body": "**Tracking:** #312 · **Spec:** [SPEC-0006 §Regras, regra 2](docs/specs/SPEC-0006-homologacao-microdados.md)\n**Depends on:** #313\n\n## O que fazer\n\nEm `api/apps/censo/services/homologacao/models.py`, acrescentar a restrição de unicidade por área e o manager que o serviço usa; em `servico.py`, no mesmo diretório, criar o serviço. É o serviço que dá uso ao modelo da #313. Cerca de 120 linhas.\n\n## Pronto quando\n\n- [ ] Rehomologar duas vezes deixa um registro\n- [ ] O registro existente não muda ao rehomologar\n\n## Verificação\n\n    cd api && pytest apps/censo/tests/test_homologacao.py -q\n\n**Se a spec não cobrir algo que esta tarefa precisa:** pare, comente aqui a pergunta e a seção da spec, marque quem decide e aplique `kdd:decision-needed`. Não resolva na implementação."
   },
   {
     "number": 315,
