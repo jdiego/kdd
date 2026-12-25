@@ -320,8 +320,8 @@ issue body is a silent failure you will not notice until someone reads it.
 drafting you do not have the numbers yet, so children reference each other by placeholder — `#A`,
 `#N2`, "the route task". After creation it is obvious to fix the tracking checklist, because you
 are already editing it. The child bodies are the ones that get forgotten, and a dependency reading
-_"must close before #E opens the route"_ or `Depends on: #N2` names nothing. Sweep them: list the open `kdd:delivery`
-issues and select the ones whose body still matches `#[A-Z]\b|#N[0-9]`.
+_"must close before #E opens the route"_ or `Depends on: #N2` names nothing. Sweep them: list the
+open `kdd:delivery` issues and select the ones whose body still matches `#[A-Z]\b|#N[0-9]`.
 
 Any issue that matches still carries a placeholder. A dependency nobody can resolve is worse than
 no dependency stated: it looks like the ordering was thought through.
