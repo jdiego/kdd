@@ -75,6 +75,10 @@ Fill in `references/child-brief.md` and launch a new session whose working direc
 worktree. Never pass it this conversation. Run it in the background when possible, so that its end
 wakes the root; otherwise wait in the foreground.
 
+The brief always names the commands the child may run and asks for one command per call, even if you
+cannot read the template: a harmless extra in a compound command gets the whole command denied, and
+that ends the session.
+
 A denied permission ends the child. **Do not widen permissions or redo the denied action another
 way:** report it and let the user decide.
 
@@ -107,7 +111,8 @@ closes. Before a PR exists, the link is the local log or the issue number in the
 is ambiguous, ask. An existing worktree with uncommitted changes is work in progress: continue it.
 
 Keep the log in the git common directory, never committed: unit, branch, worktree, session count,
-last reviewed commit. Losing it costs a recount and a new review, nothing else.
+last reviewed commit. Losing it costs a recount and a new review, nothing else. If it cannot be
+written there, put those facts in the report instead.
 
 ## Cleaning up
 
