@@ -166,6 +166,9 @@ graphs, both inside budget, both with acceptance and a verification command on e
 plan's task granularity is finer than a deliverable (write test / run test / implement / commit),
 group the cycle into one child — a child issue is a reviewable unit of work, not a step.
 
+**Child issues (sub-issues) are encouraged.** A plan task someone can verify on its own gets its own
+child, not a longer comment on another one. What the graph replaces is the plan file.
+
 ````markdown
 **Tracking:** #312 · **Spec:** [SPEC-0042 §3.2](<link to the section>)
 **Depends on:** #313
@@ -174,6 +177,7 @@ group the cycle into one child — a child issue is a reviewable unit of work, n
 ## What to do
 
 <Imperative, concrete. The files or modules affected. Not the design reasoning.>
+<Where it stops, when another child takes over: "Stop at the model; the service is #314.">
 
 ## Done when
 
@@ -194,7 +198,7 @@ in the implementation.
 Omit `Depends on:` and `Plan:` when there is none. The keys stay in English whatever the tracker's
 language, like the other metadata keys: they are what a later reader searches for.
 
-**A child issue needs a stop rule for ambiguity, and it belongs in the body.**
+**A child issue needs a stop rule for ambiguity as well as for scope, and it belongs in the body.**
 The person who discovers that the spec does not settle something is, by construction, not reading
 this skill: they are mid-task, holding one artifact, and the cheapest move available to them is to
 decide it themselves and keep going. That decision then exists only as a diff — where no reviewer
@@ -263,6 +267,11 @@ document they are handed, without pausing. Handed the tasks of the whole effort,
 straight through the boundary the tracking issue exists to draw: touching everything, closing
 nothing. Technique that several children share goes in one comment on the tracking issue, and each
 child that needs it links that one too.
+
+**Name the stop point in the body, not just the start.** A child that says where to begin and not
+where to end lets its executor run into the next one. Two references, two jobs: the spec section says
+what correct means, the stop says how far this issue reaches. Write it as a sentence that names the
+child that takes over: "Stop at the model; the service is #314."
 
 **But the comment may not be load-bearing.** Test it: could someone execute this child correctly
 without opening it? If the answer is no — "the table with each type's shape is in the comment", "the

@@ -320,11 +320,12 @@ The test for where something belongs is **lifespan**, not format: who needs this
 merges? Nobody → leave it in the issue. The next reader of the code → spec, architecture doc or
 ADR. The person on call → `docs/plans/` or a runbook.
 
-**An implementation plan lives in the issues, not in a file.** What to build and in what order goes
-to the child bodies. Technique — the failing test to write first, the sequence inside one task —
-goes to one comment on the child it serves, linked from its `Plan:` line. Then the plan file is
-deleted and never reaches the integration branch: a second copy is how two lists of the same work
-drift.
+**An implementation plan lives in the issues, not in a file.** Child issues (sub-issues) are
+encouraged: each task someone can verify on its own becomes one, and its body says what to build,
+what it depends on and where it stops. Technique — the failing test to write first, the sequence
+inside one task — goes to one comment on the child it serves, linked from its `Plan:` line. Only the
+file goes away: it is deleted and never reaches the integration branch, because a second copy is how
+two lists of the same work drift.
 
 **When a child's body and that comment disagree, the body wins.** The body is canonical for scope
 and acceptance; the comment is reference for technique.
