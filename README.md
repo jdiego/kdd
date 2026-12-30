@@ -63,9 +63,9 @@ directory, wherever the agent installed it.
 
 ## The parts that carry the weight
 
-- **`scripts/spec_index.py`** — id allocation, the generated index, and candidate selection for
-  reconciliation. `check` is safe to gate a build on: duplicate ids, missing metadata, one-way
-  `Related` links, component paths that resolve to nothing.
+- **`scripts/spec_index.py`** — id allocation and the generated index for specs and ADRs, and
+  candidate selection for reconciling specs. `check` is safe to gate a build on: duplicate ids,
+  missing metadata, one-way `Related` links, component paths that resolve to nothing.
 - **The compression test** — budgets for tracking issues, child issues and PR bodies, plus the
   two-sided question that matters: could someone who never saw the conversation start from this
   issue alone, and does any sentence duplicate reasoning that belongs in the spec?

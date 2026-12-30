@@ -5,6 +5,7 @@ Deciding what survives the delivery, and keeping it honest afterwards.
 - [The lifespan test](#the-lifespan-test)
 - [docs/plans/](#docsplans)
 - [Architecture, ADRs, runbooks](#architecture-adrs-runbooks)
+- [Numbering and indexing ADRs](#numbering-and-indexing-adrs)
 - [Follow-ups and decisions](#follow-ups-and-decisions)
 
 ## The lifespan test
@@ -84,12 +85,13 @@ have. Route it:
 | Something operators must know | Runbook or `docs/plans/` |
 | Interesting but affects nobody | Nowhere. Let it go |
 
-An ADR, when one is warranted:
+An ADR, when one is warranted, numbered and indexed as in
+[Numbering and indexing ADRs](#numbering-and-indexing-adrs):
 
 ```markdown
 # ADR-NNNN — <decision>
 
-**Status:** Accepted | Superseded by ADR-NNNN
+**Status:** Accepted | Deprecated | Superseded by ADR-NNNN
 **Date:** YYYY-MM-DD
 **Spec:** SPEC-NNNN
 
@@ -106,6 +108,49 @@ An ADR, when one is warranted:
 The consequences section is what makes an ADR worth writing. A record of what was decided without
 what it cost is a changelog entry; the cost is what the next person needs when they consider
 reversing it.
+
+## Numbering and indexing ADRs
+
+Every ADR has an id, in its filename and its title, and one row in the `index.md` of its directory.
+A repository that already numbers or indexes them its own way (`0007-title.md`, a list in a
+`README.md`) keeps that form and continues that sequence by hand: the script below does not read it.
+
+| Without scope | With scope |
+|---|---|
+| `ADR-NNNN-<slug>.md` | `ADR-<SCOPE>-NNNN-<slug>.md` |
+
+**Scope** follows the rule for spec catalogs ("Filenames and slugs" in `spec-catalog.md`), applied to
+ADRs on their own: a single ADR directory may go unscoped even where the specs are scoped, and once
+there is a second one, every ADR directory is scoped. Reuse the scope name the module's spec catalog
+already has, and always cite the full id.
+
+**The number and the index come from `spec_index.py`**, with `--kind adr`. Resolve `$KDD` as
+`SKILL.md` says ("The catalog script"). `--docs` is mandatory, because where ADRs live is the
+project's choice:
+
+```bash
+# Next free number: the highest plus one. A gap stays a gap, since something may still cite it
+python3 "$KDD" --kind adr --docs <adr directory> next-id
+
+# Regenerate <adr directory>/index.md
+python3 "$KDD" --kind adr --docs <adr directory> rebuild
+
+# Validate the catalog. Exits non-zero on any problem — wire it into CI
+python3 "$KDD" --kind adr --docs <adr directory> check
+
+# First ADR of a scoped catalog. Later runs read the scope from the files
+python3 "$KDD" --kind adr --docs <adr directory> --scope AUTH next-id
+```
+
+- **`rebuild` in the commit that adds an ADR or changes its `Status`**, including the `Status` of the
+  ADR being superseded. `check` fails when the index and the files disagree.
+- **`check` after updating from the target branch, before the PR.** Two branches can take the same
+  number under different slugs, and git merges both without a conflict. Whoever merges second
+  renumbers.
+- **Every field in the template is required.** `Spec` may say `None`. The script checks the form of
+  `Spec`, not that the spec exists: open it.
+- **`Deprecated` is for a decision that no longer holds and that nothing replaced.** When another
+  ADR replaces it, the status is `Superseded by ADR-NNNN`, and the script checks that ADR exists.
 
 ## Follow-ups and decisions
 

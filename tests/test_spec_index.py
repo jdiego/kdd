@@ -1,4 +1,4 @@
-"""Scoped catalogs (SPEC-<SCOPE>-NNNN) in spec_index.py. Stdlib only: python3 -m unittest."""
+"""Catalogs of specs and ADRs, scoped or not, in spec_index.py. Stdlib only: python3 -m unittest."""
 
 from __future__ import annotations
 
@@ -199,6 +199,140 @@ class UnscopedCatalog(unittest.TestCase):
         for ex in ("SPEC-0001", "0001", "1"):
             out = self.run_script("related", "--docs", str(self.docs), "--areas", "reporting", "--exclude", ex).stdout
             self.assertIn("1 candidate(s)", out, ex)
+
+
+def adr(sid: str, status: str = "Accepted", spec_ref: str = "SPEC-0042") -> str:
+    return (
+        f"# {sid} — Locks fenced\n\n**Status:** {status}\n**Date:** 2026-08-04\n"
+        f"**Spec:** {spec_ref}\n\n## Context\n\nCorpo.\n"
+    )
+
+
+class AdrCatalogs(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.docs = self.root / "docs" / "catalogo"
+        self.docs.mkdir(parents=True)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def write(self, name: str, text: str) -> None:
+        (self.docs / name).write_text(text, encoding="utf-8")
+
+    def run_script(self, *args: str, docs: bool = True) -> subprocess.CompletedProcess[str]:
+        where = ["--docs", str(self.docs)] if docs else []
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), *where, *args], capture_output=True, text=True, cwd=self.root
+        )
+
+    def problems(self) -> str:
+        """Rebuild, then check: what is left is not index drift."""
+        self.run_script("--kind", "adr", "rebuild")
+        res = self.run_script("--kind", "adr", "check")
+        self.assertEqual(res.returncode, 1, res.stdout)
+        self.assertNotIn("out of sync", res.stdout)
+        return res.stdout
+
+    def test_number_index_and_check_with_and_without_scope(self) -> None:
+        for prefix in ("ADR-", "ADR-AUTH-"):
+            with self.subTest(prefix=prefix):
+                for old in self.docs.iterdir():
+                    old.unlink()
+                self.assertEqual(self.run_script("--kind", "adr", "next-id").stdout.strip(), "0001")
+                self.write(f"{prefix}0001-a.md", adr(f"{prefix}0001"))
+                self.write(f"{prefix}0009-b.md", adr(f"{prefix}0009"))
+                # Highest plus one: the gap stays a gap.
+                self.assertEqual(self.run_script("next-id", "--kind", "adr").stdout.strip(), "0010")
+                self.assertIn("index.md is missing", self.run_script("--kind", "adr", "check").stdout)
+                self.assertEqual(self.run_script("--kind", "adr", "rebuild").returncode, 0)
+                index = (self.docs / "index.md").read_text(encoding="utf-8")
+                self.assertIn("| ID | Title | Status | Date | Spec |", index)
+                self.assertIn(f"| [{prefix}0009]({prefix}0009-b.md) | ", index)
+                self.assertIn("Accepted | 2026-08-04 | SPEC-0042 |", index)
+                res = self.run_script("--kind", "adr", "check")
+                self.assertEqual(res.returncode, 0, res.stdout)
+                self.assertEqual(res.stderr, "")
+
+    def test_status_change_without_rebuild_is_drift(self) -> None:
+        self.write("ADR-0001-a.md", adr("ADR-0001"))
+        self.run_script("--kind", "adr", "rebuild")
+        self.write("ADR-0001-a.md", adr("ADR-0001", status="Deprecated"))
+        res = self.run_script("--kind", "adr", "check")
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("out of sync with the ADRs", res.stdout)
+
+    def test_duplicates_and_mixed_forms(self) -> None:
+        self.write("ADR-0001-a.md", adr("ADR-0001"))
+        self.write("ADR-0001-b.md", adr("ADR-0001"))
+        self.assertIn("ADR-0001: duplicate id", self.problems())
+        self.write("ADR-AUTH-0002-c.md", adr("ADR-AUTH-0002"))
+        res = self.run_script("--kind", "adr", "next-id")
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("ADRs use more than one id form", res.stderr)
+
+    def test_fields_and_status_belong_to_the_kind(self) -> None:
+        self.write("ADR-0001-a.md", adr("ADR-0001", status="Approved", spec_ref="SPEC-42"))
+        out = self.problems()
+        self.assertIn("ADR-0001: unknown Status 'Approved'", out)
+        self.assertIn("ADR-0001: Spec names 'SPEC-42', which is not a spec id", out)
+        for ref in ("42", "spec-0042"):
+            self.write("ADR-0001-a.md", adr("ADR-0001", spec_ref=ref))
+            self.assertIn(f"ADR-0001: Spec {ref!r} is neither a spec id nor None", self.problems())
+        self.write("ADR-0001-a.md", adr("ADR-0001").replace("**Spec:** SPEC-0042\n", ""))
+        self.assertIn("ADR-0001: missing required field **Spec:**", self.problems())
+
+    def test_spec_accepts_none_and_deprecated_needs_no_replacement(self) -> None:
+        self.write("ADR-0001-a.md", adr("ADR-0001", status="Deprecated", spec_ref="None"))
+        self.run_script("--kind", "adr", "rebuild")
+        res = self.run_script("--kind", "adr", "check")
+        self.assertEqual(res.returncode, 0, res.stdout)
+
+    def test_superseded_adr_names_an_existing_one(self) -> None:
+        self.write("ADR-AUTH-0001-a.md", adr("ADR-AUTH-0001", status="Superseded by ADR-AUTH-0002"))
+        self.write("ADR-AUTH-0002-b.md", adr("ADR-AUTH-0002"))
+        self.run_script("--kind", "adr", "rebuild")
+        res = self.run_script("--kind", "adr", "check")
+        self.assertEqual(res.returncode, 0, res.stdout)
+        for status, expected in {
+            "Superseded": "unknown Status 'Superseded'",
+            "Superseded by ADR-AUTH-0009": "Status points at ADR-AUTH-0009, which does not exist",
+            "Superseded by ADR-AUTH-0001": "Status points at itself",
+            "Superseded by ADR-0002": "Status names ADR-0002, which has no scope",
+            "Superseded by ADR-AUTH-2": "Status names 'ADR-AUTH-2', which is not an ADR id",
+        }.items():
+            with self.subTest(status=status):
+                self.write("ADR-AUTH-0001-a.md", adr("ADR-AUTH-0001", status=status))
+                out = self.problems()
+                self.assertIn(expected, out)
+                self.assertIn("1 problem(s) found", out)
+
+    def test_wrong_kind_stops_instead_of_answering_0001(self) -> None:
+        self.write("ADR-0007-a.md", adr("ADR-0007"))
+        self.run_script("--kind", "adr", "rebuild")
+        before = (self.docs / "index.md").read_text(encoding="utf-8")
+        for args in (["next-id"], ["rebuild"], ["check"]):
+            res = self.run_script(*args)
+            self.assertEqual(res.returncode, 2, args)
+            self.assertIn("--kind adr", res.stderr)
+        self.assertEqual((self.docs / "index.md").read_text(encoding="utf-8"), before)
+        # And the other way round: a spec catalog read as ADRs.
+        (self.docs / "ADR-0007-a.md").unlink()
+        self.write("SPEC-0001-a.md", spec("SPEC-0001"))
+        res = self.run_script("--kind", "adr", "next-id")
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("--kind spec", res.stderr)
+
+    def test_related_is_for_specs(self) -> None:
+        res = self.run_script("--kind", "adr", "related", "--areas", "reporting")
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("only specs have", res.stderr)
+
+    def test_adr_needs_docs(self) -> None:
+        res = self.run_script("--kind", "adr", "rebuild", docs=False)
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("needs --docs", res.stderr)
 
 
 if __name__ == "__main__":

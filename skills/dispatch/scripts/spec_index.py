@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Catalog helper for Knowledge-Driven Delivery specs.
+"""Catalog helper for Knowledge-Driven Delivery specs and ADRs.
 
 Specs live at docs/specs/SPEC-NNNN-<slug>.md with a plain-Markdown metadata block
 directly under the title. A repository with several catalogs (one per module, say) gives
@@ -15,11 +15,14 @@ each a scope, and its ids become SPEC-<SCOPE>-NNNN; see --scope.
     **Supersedes:** None
     **Tracking:** owner/tracker#312
 
+ADRs (ADR-NNNN) are cataloged the same way, in a directory of their own, with --kind adr.
+Each kind has its own fields and statuses (see KINDS); ids, scopes and the index work alike.
+
 Subcommands:
-    next-id   allocate the next free SPEC id
+    next-id   allocate the next free id
     rebuild   regenerate index.md from the metadata blocks
     check     validate ids, required fields, cross-references, and index sync
-    related   list reconciliation candidates by shared area/component
+    related   list reconciliation candidates by shared area/component (specs only)
 
 `check` is meant to be usable in CI: it exits non-zero on any problem, and a file it
 cannot parse is a problem rather than a skipped warning. A malformed spec that gets
@@ -55,19 +58,65 @@ GENERATED_MARKER = (
 )
 MARKER_PREFIX = "<!-- GENERATED"
 
-DEFAULT_HEADER = "# Specification catalog\n"
 # Link template for `owner/repo#N` in the index. The default is the form older indexes
 # already hold, so they stay in sync; any other tracker passes --issue-url.
 DEFAULT_ISSUE_URL = "https://github.com/{repo}/issues/{num}"
 
-REQUIRED_FIELDS = ("Status", "Date", "Areas", "Components", "Related", "Supersedes")
-# Fields that must carry a value. Related/Supersedes may legitimately say "None".
-MUST_NOT_BE_BLANK = ("Status", "Date", "Areas", "Components")
 
-VALID_STATUS = ("Approved", "In delivery", "Delivered", "Superseded", "Withdrawn")
+@dataclass(frozen=True)
+class Kind:
+    """What sets one kind of catalog apart. Ids, scopes and the index are common to all."""
+
+    noun: str
+    prefix: str
+    header: str
+    empty: str
+    required: tuple[str, ...]
+    # Fields that must carry a value. The other required ones may legitimately say "None".
+    not_blank: tuple[str, ...]
+    statuses: tuple[str, ...]
+    # Fields naming ids of this same kind, checked for form and existence.
+    ref_fields: tuple[str, ...]
+    columns: tuple[str, ...]
+    # None: the location is the project's to choose, so --docs is mandatory.
+    default_docs: Path | None = None
+
+    @property
+    def a_noun(self) -> str:
+        return ("an " if self.noun[0] in "Aa" else "a ") + self.noun
+
+
+SPEC = Kind(
+    noun="spec",
+    prefix="SPEC",
+    header="# Specification catalog\n",
+    empty="_No specifications cataloged yet._",
+    required=("Status", "Date", "Areas", "Components", "Related", "Supersedes"),
+    not_blank=("Status", "Date", "Areas", "Components"),
+    statuses=("Approved", "In delivery", "Delivered", "Superseded", "Withdrawn"),
+    ref_fields=("Related", "Supersedes", "Superseded-by"),
+    columns=("Status", "Areas", "Components", "Tracking"),
+    default_docs=Path("docs/specs"),
+)
+ADR = Kind(
+    noun="ADR",
+    prefix="ADR",
+    header="# Architecture decisions\n",
+    empty="_No decisions recorded yet._",
+    required=("Status", "Date", "Spec"),
+    not_blank=("Status", "Date"),
+    # An ADR names its replacement inside Status, so Status is also its reference field.
+    # Deprecated: the decision no longer holds and nothing replaced it.
+    statuses=("Accepted", "Deprecated", "Superseded by ADR-NNNN"),
+    ref_fields=("Status",),
+    columns=("Status", "Date", "Spec"),
+)
+KINDS = {"spec": SPEC, "adr": ADR}
+
 # A spec in or past delivery must name the effort tracking it, or the catalog cannot
 # answer "where is this being built?" — which is half of what the catalog is for.
 STATUS_REQUIRING_TRACKING = ("In delivery", "Delivered")
+SUPERSEDED_ADR_RE = re.compile(r"Superseded by ADR-[A-Za-z0-9-]+")
 
 EMPTY_VALUES = {"", "none", "n/a", "-", "—", "tbd", "todo", "pending"}
 
@@ -75,11 +124,6 @@ EMPTY_VALUES = {"", "none", "n/a", "-", "—", "tbd", "todo", "pending"}
 # scope lets several catalogs live in one repository without two specs answering to the
 # same id. It must start with a letter and carry no hyphen, or filenames stop parsing.
 SCOPE_RE = re.compile(r"^[A-Z][A-Z0-9]*$")
-ANY_FILE_RE = re.compile(r"^SPEC-(?:([A-Z][A-Z0-9]*)-)?(\d{4})-.+\.md$")
-ANY_REF_RE = re.compile(r"SPEC-(?:([A-Z][A-Z0-9]*)-)?(\d{4})")
-# Anything in a reference field that starts like an id. A token that is not a whole valid
-# id (SPEC-12, SPEC-auth-0002) is a typo, and a typo that matched nothing used to pass.
-REF_TOKEN_RE = re.compile(r"SPEC-[A-Za-z0-9-]*")
 META_RE = re.compile(r"^\*\*([A-Za-z][A-Za-z-]*):\*\*\s*(.*?)\s*$")
 ISSUE_REF_RE = re.compile(r"^([\w.-]+/[\w.-]+)#(\d+)$")
 # group/subgroup/project#N: accepted only with a template the user gave. With the default
@@ -92,23 +136,63 @@ class CatalogError(Exception):
     """The catalog cannot be read safely; every subcommand must stop rather than guess."""
 
 
-def id_prefix(scope: str | None) -> str:
-    return f"SPEC-{scope}-" if scope else "SPEC-"
+def id_prefix(kind: Kind, scope: str | None) -> str:
+    return f"{kind.prefix}-{scope}-" if scope else f"{kind.prefix}-"
 
 
-def fmt_id(scope: str | None, num: int) -> str:
-    return f"{id_prefix(scope)}{num:04d}"
+def fmt_id(kind: Kind, scope: str | None, num: int) -> str:
+    return f"{id_prefix(kind, scope)}{num:04d}"
 
 
-def file_re(scope: str | None) -> re.Pattern[str]:
-    return re.compile(rf"^{re.escape(id_prefix(scope))}(\d{{4}})-.+\.md$")
+def any_file_re(kind: Kind) -> re.Pattern[str]:
+    return re.compile(rf"^{kind.prefix}-(?:([A-Z][A-Z0-9]*)-)?(\d{{4}})-.+\.md$")
 
 
-def title_re(scope: str | None) -> re.Pattern[str]:
-    return re.compile(rf"^#\s+{re.escape(id_prefix(scope))}(\d{{4}})\s*[—\-–]\s*(.+?)\s*$")
+def any_ref_re(kind: Kind) -> re.Pattern[str]:
+    return re.compile(rf"{kind.prefix}-(?:([A-Z][A-Z0-9]*)-)?(\d{{4}})")
 
 
-def resolve_scope(docs: Path, given: str | None) -> str | None:
+def ref_tokens(kind: Kind, raw: str) -> list[str]:
+    """Anything in a reference field that starts like an id.
+
+    A token that is not a whole valid id (SPEC-12, SPEC-auth-0002) is a typo, and a typo
+    that matched nothing used to pass.
+    """
+    return re.findall(rf"{kind.prefix}-[A-Za-z0-9-]*", raw)
+
+
+def malformed_ids(kind: Kind, raw: str) -> list[str]:
+    return [t for t in ref_tokens(kind, raw) if not any_ref_re(kind).fullmatch(t)]
+
+
+def file_re(kind: Kind, scope: str | None) -> re.Pattern[str]:
+    return re.compile(rf"^{re.escape(id_prefix(kind, scope))}(\d{{4}})-.+\.md$")
+
+
+def title_re(kind: Kind, scope: str | None) -> re.Pattern[str]:
+    return re.compile(
+        rf"^#\s+{re.escape(id_prefix(kind, scope))}(\d{{4}})\s*[—\-–]\s*(.+?)\s*$"
+    )
+
+
+def require_kind(docs: Path, kind: Kind) -> None:
+    """Stop when the directory holds another kind and none of this one.
+
+    A forgotten --kind would otherwise see no documents at all: `next-id` answers 0001
+    over existing files and `rebuild` writes an empty catalog into their index.
+    """
+    held = [
+        name for name, k in KINDS.items()
+        if any(any_file_re(k).match(p.name) for p in docs.glob(f"{k.prefix}-*.md"))
+    ]
+    if held and kind not in [KINDS[n] for n in held]:
+        raise CatalogError(
+            f"{docs}: holds no {kind.noun}, but files of --kind {' and '.join(held)} — pass the "
+            "matching --kind"
+        )
+
+
+def resolve_scope(docs: Path, given: str | None, kind: Kind = SPEC) -> str | None:
     """The catalog's scope, read from its own filenames.
 
     Inferring it means the flag matters only for the first spec of an empty catalog.
@@ -116,16 +200,19 @@ def resolve_scope(docs: Path, given: str | None) -> str | None:
     unparseable file — and `related` would then report "no candidates" as confidently
     as a search that actually looked.
     """
-    found = {m.group(1) for p in docs.glob("SPEC-*.md") if (m := ANY_FILE_RE.match(p.name))}
+    pattern = any_file_re(kind)
+    found = {m.group(1) for p in docs.glob(f"{kind.prefix}-*.md") if (m := pattern.match(p.name))}
     if len(found) > 1:
-        forms = ", ".join(sorted(id_prefix(sc) + "NNNN" for sc in found))
-        raise CatalogError(f"{docs}: specs use more than one id form ({forms}) — one catalog, one form")
+        forms = ", ".join(sorted(id_prefix(kind, sc) + "NNNN" for sc in found))
+        raise CatalogError(
+            f"{docs}: {kind.noun}s use more than one id form ({forms}) — one catalog, one form"
+        )
     if found:
         (inferred,) = found
         if given is not None and given != inferred:
             raise CatalogError(
-                f"{docs}: --scope {given} disagrees with the catalog, whose specs are "
-                f"{id_prefix(inferred)}NNNN"
+                f"{docs}: --scope {given} disagrees with the catalog, whose {kind.noun}s are "
+                f"{id_prefix(kind, inferred)}NNNN"
             )
         return inferred
     return given
@@ -133,15 +220,18 @@ def resolve_scope(docs: Path, given: str | None) -> str | None:
 
 @dataclass
 class Spec:
+    """One cataloged document. An ADR is read the same way, told apart by `kind`."""
+
     path: Path
     spec_id: int
     title: str
     meta: dict[str, str] = field(default_factory=dict)
     scope: str | None = None
+    kind: Kind = SPEC
 
     @property
     def label(self) -> str:
-        return fmt_id(self.scope, self.spec_id)
+        return fmt_id(self.kind, self.scope, self.spec_id)
 
     def values(self, key: str) -> list[str]:
         """Comma-separated field as a list, with 'None'/empty treated as empty."""
@@ -150,14 +240,12 @@ class Spec:
             return []
         return [v.strip() for v in raw.split(",") if v.strip()]
 
-    def _tokens(self, key: str) -> list[str]:
-        return REF_TOKEN_RE.findall(self.meta.get(key, ""))
-
     def _ids(self, key: str) -> list[tuple[str | None, int]]:
+        pattern = any_ref_re(self.kind)
         return [
             (m.group(1), int(m.group(2)))
-            for t in self._tokens(key)
-            if (m := ANY_REF_RE.fullmatch(t))
+            for t in ref_tokens(self.kind, self.meta.get(key, ""))
+            if (m := pattern.fullmatch(t))
         ]
 
     def refs(self, key: str) -> list[int]:
@@ -166,22 +254,21 @@ class Spec:
 
     def foreign_refs(self, key: str) -> list[str]:
         """Ids this field names in another catalog — not verifiable from here."""
-        return [fmt_id(sc, n) for sc, n in self._ids(key) if sc != self.scope]
-
-    def malformed_refs(self, key: str) -> list[str]:
-        return [t for t in self._tokens(key) if not ANY_REF_RE.fullmatch(t)]
+        return [fmt_id(self.kind, sc, n) for sc, n in self._ids(key) if sc != self.scope]
 
     def is_blank(self, key: str) -> bool:
         """Present but carrying no information — a key with nothing usable after it."""
         return self.meta.get(key, "").strip().lower() in EMPTY_VALUES
 
 
-def parse_spec(path: Path, scope: str | None = None) -> tuple[Spec | None, list[str]]:
-    """Parse one spec file. Returns (spec, problems); spec is None when unparseable."""
+def parse_spec(
+    path: Path, scope: str | None = None, kind: Kind = SPEC
+) -> tuple[Spec | None, list[str]]:
+    """Parse one file. Returns (spec, problems); spec is None when unparseable."""
     problems: list[str] = []
     lines = path.read_text(encoding="utf-8").splitlines()
-    pattern = title_re(scope)
-    form = id_prefix(scope) + "NNNN"
+    pattern = title_re(kind, scope)
+    form = id_prefix(kind, scope) + "NNNN"
 
     spec_id: int | None = None
     title = ""
@@ -215,21 +302,25 @@ def parse_spec(path: Path, scope: str | None = None) -> tuple[Spec | None, list[
         else:
             break
 
-    return Spec(path=path, spec_id=spec_id, title=title, meta=meta, scope=scope), problems
+    return Spec(path, spec_id, title, meta, scope, kind), problems
 
 
-def load_specs(docs: Path, scope: str | None = None) -> tuple[list[Spec], list[str]]:
+def load_specs(
+    docs: Path, scope: str | None = None, kind: Kind = SPEC
+) -> tuple[list[Spec], list[str]]:
     """Return (parsed specs, problems). An unparseable file is a problem, not silence."""
     specs: list[Spec] = []
     problems: list[str] = []
-    pattern = file_re(scope)
+    pattern = file_re(kind, scope)
     for path in sorted(docs.glob("*.md")):
         if path.name == "index.md":
             continue
         if not pattern.match(path.name):
-            problems.append(f"{path.name}: filename must match {id_prefix(scope)}NNNN-<slug>.md")
+            problems.append(
+                f"{path.name}: filename must match {id_prefix(kind, scope)}NNNN-<slug>.md"
+            )
             continue
-        spec, errs = parse_spec(path, scope)
+        spec, errs = parse_spec(path, scope, kind)
         problems.extend(errs)
         if spec:
             if not path.name.startswith(spec.label + "-"):
@@ -334,33 +425,32 @@ def issue_link(raw: str, links: IssueLinks = IssueLinks()) -> str:
     return f"[#{num}]({links.template.replace('{repo}', repo).replace('{num}', num)})"
 
 
-def index_body(specs: list[Spec], links: IssueLinks) -> str:
+def index_cell(spec: Spec, column: str, links: IssueLinks) -> str:
+    if column == "Tracking":
+        return issue_link(spec.meta.get(column, ""), links)
+    if column in ("Areas", "Components"):
+        return ", ".join(spec.values(column)).replace("|", "\\|") or "—"
+    return spec.meta.get(column, "—")
+
+
+def index_body(specs: list[Spec], links: IssueLinks, kind: Kind = SPEC) -> str:
     """The generated portion of index.md, as a string."""
     if not specs:
-        return "_No specifications cataloged yet._"
-    rows = [
-        "| ID | Title | Status | Areas | Components | Tracking |",
-        "|---|---|---|---|---|---|",
-    ]
+        return kind.empty
+    columns = ("ID", "Title", *kind.columns)
+    rows = [f"| {' | '.join(columns)} |", "|" + "---|" * len(columns)]
     for s in specs:
-        rows.append(
-            "| [{id}]({file}) | {title} | {status} | {areas} | {components} | {tracking} |".format(
-                id=s.label,
-                file=s.path.name,
-                title=s.title.replace("|", "\\|"),
-                status=s.meta.get("Status", "—"),
-                areas=", ".join(s.values("Areas")) or "—",
-                components=", ".join(s.values("Components")).replace("|", "\\|") or "—",
-                tracking=issue_link(s.meta.get("Tracking", ""), links),
-            )
-        )
+        title = s.title.replace("|", "\\|")
+        cells = [f"[{s.label}]({s.path.name})", title]
+        cells += [index_cell(s, c, links) for c in kind.columns]
+        rows.append(f"| {' | '.join(cells)} |")
     return "\n".join(rows)
 
 
-def split_index(index: Path) -> tuple[str, str | None]:
+def split_index(index: Path, kind: Kind = SPEC) -> tuple[str, str | None]:
     """Return (hand-written header, generated body) — body is None when the marker is absent."""
     if not index.exists():
-        return DEFAULT_HEADER, None
+        return kind.header, None
     lines = index.read_text(encoding="utf-8").splitlines()
     cut = next((i for i, ln in enumerate(lines) if ln.startswith(MARKER_PREFIX)), None)
     if cut is None:
@@ -373,13 +463,13 @@ def split_index(index: Path) -> tuple[str, str | None]:
 # --------------------------------------------------------------------------- commands
 
 
-def cmd_next_id(docs: Path, scope: str | None = None) -> int:
-    specs, problems = load_specs(ensure_docs(docs), scope)
+def cmd_next_id(docs: Path, scope: str | None = None, kind: Kind = SPEC) -> int:
+    specs, problems = load_specs(ensure_docs(docs), scope, kind)
     for p in problems:
         print(f"warning: {p}", file=sys.stderr)
     if problems:
         # A file that failed to parse may hold the highest id. Allocating on top of an
-        # unknown maximum is how two specs end up sharing a number.
+        # unknown maximum is how two documents end up sharing a number.
         print(
             "warning: some files could not be parsed — the next id may collide. Run `check` first.",
             file=sys.stderr,
@@ -388,20 +478,22 @@ def cmd_next_id(docs: Path, scope: str | None = None) -> int:
     return 0
 
 
-def cmd_rebuild(docs: Path, links: IssueLinks, scope: str | None = None) -> int:
+def cmd_rebuild(
+    docs: Path, links: IssueLinks, scope: str | None = None, kind: Kind = SPEC
+) -> int:
     docs = ensure_docs(docs)
-    specs, problems = load_specs(docs, scope)
+    specs, problems = load_specs(docs, scope, kind)
     for p in problems:
         print(f"warning: {p}", file=sys.stderr)
 
     index = docs / "index.md"
     # Preserve anything hand-written above the generated marker. Match on the prefix rather
     # than the exact string so an index written by an older version still round-trips.
-    header, _ = split_index(index)
+    header, _ = split_index(index, kind)
     index.write_text(
-        f"{header}\n{GENERATED_MARKER}\n\n{index_body(specs, links)}\n", encoding="utf-8"
+        f"{header}\n{GENERATED_MARKER}\n\n{index_body(specs, links, kind)}\n", encoding="utf-8"
     )
-    print(f"{index}: {len(specs)} spec(s) indexed")
+    print(f"{index}: {len(specs)} {kind.noun}(s) indexed")
     if problems:
         print(
             f"warning: {len(problems)} file(s) are not in the index — run `check`", file=sys.stderr
@@ -409,9 +501,20 @@ def cmd_rebuild(docs: Path, links: IssueLinks, scope: str | None = None) -> int:
     return 0
 
 
-def cmd_check(docs: Path, links: IssueLinks, repo_root: Path | None, scope: str | None = None) -> int:
+def valid_status(kind: Kind, status: str) -> bool:
+    # Only the shape here: whether the id is well formed and exists is the reference check's.
+    return status in kind.statuses or (kind is ADR and bool(SUPERSEDED_ADR_RE.fullmatch(status)))
+
+
+def cmd_check(
+    docs: Path,
+    links: IssueLinks,
+    repo_root: Path | None,
+    scope: str | None = None,
+    kind: Kind = SPEC,
+) -> int:
     docs = ensure_docs(docs)
-    specs, problems = load_specs(docs, scope)
+    specs, problems = load_specs(docs, scope, kind)
     known = {s.spec_id for s in specs}
 
     seen: dict[int, Path] = {}
@@ -422,16 +525,16 @@ def cmd_check(docs: Path, links: IssueLinks, repo_root: Path | None, scope: str 
         seen[s.spec_id] = s.path
 
         # Presence AND content: a key with nothing after it is not a filled field.
-        for f in REQUIRED_FIELDS:
+        for f in kind.required:
             if f not in s.meta:
                 problems.append(f"{s.label}: missing required field **{f}:**")
-            elif f in MUST_NOT_BE_BLANK and s.is_blank(f):
+            elif f in kind.not_blank and s.is_blank(f):
                 problems.append(f"{s.label}: **{f}:** is present but empty")
 
         status = s.meta.get("Status", "").strip()
-        if status and status not in VALID_STATUS:
+        if status and not valid_status(kind, status):
             problems.append(
-                f"{s.label}: unknown Status {status!r} (expected one of: {', '.join(VALID_STATUS)})"
+                f"{s.label}: unknown Status {status!r} (expected one of: {', '.join(kind.statuses)})"
             )
 
         date = s.meta.get("Date", "").strip()
@@ -444,35 +547,43 @@ def cmd_check(docs: Path, links: IssueLinks, repo_root: Path | None, scope: str 
             problems.append(
                 f"{s.label}: Tracking {tracking!r} is not the cross-repo form {links.form}"
             )
-        if status in STATUS_REQUIRING_TRACKING and not has_tracking:
-            problems.append(f"{s.label}: Status is {status!r} but Tracking is missing")
+        if kind is SPEC:
+            if status in STATUS_REQUIRING_TRACKING and not has_tracking:
+                problems.append(f"{s.label}: Status is {status!r} but Tracking is missing")
 
-        if status == "Superseded" and "Superseded-by" not in s.meta:
-            problems.append(f"{s.label}: Status is Superseded but Superseded-by is missing")
+            if status == "Superseded" and "Superseded-by" not in s.meta:
+                problems.append(f"{s.label}: Status is Superseded but Superseded-by is missing")
+        else:
+            # The spec lives in another catalog, so only its form can be checked from here.
+            raw = s.meta.get("Spec", "")
+            for bad in malformed_ids(SPEC, raw):
+                problems.append(f"{s.label}: Spec names {bad!r}, which is not a spec id")
+            if not s.is_blank("Spec") and not ref_tokens(SPEC, raw):
+                problems.append(f"{s.label}: Spec {raw!r} is neither a spec id nor None")
 
-        for key in ("Related", "Supersedes", "Superseded-by"):
-            for bad in s.malformed_refs(key):
-                problems.append(f"{s.label}: {key} names {bad!r}, which is not a spec id")
+        for key in kind.ref_fields:
+            for bad in malformed_ids(kind, s.meta.get(key, "")):
+                problems.append(f"{s.label}: {key} names {bad!r}, which is not {kind.a_noun} id")
             for ref_id in s.foreign_refs(key):
-                if scope and ANY_REF_RE.fullmatch(ref_id).group(1) is None:
-                    # In a scoped catalog a bare SPEC-NNNN cannot say which catalog it means,
+                if scope and any_ref_re(kind).fullmatch(ref_id).group(1) is None:
+                    # In a scoped catalog a bare id cannot say which catalog it means,
                     # and read as foreign it skips every check below.
                     problems.append(
                         f"{s.label}: {key} names {ref_id}, which has no scope — write "
-                        f"{id_prefix(scope)}NNNN for this catalog"
+                        f"{id_prefix(kind, scope)}NNNN for this catalog"
                     )
                 else:
                     foreign.append(f"{s.label}: {key} → {ref_id}")
             for ref in s.refs(key):
                 if ref not in known:
                     problems.append(
-                        f"{s.label}: {key} points at {fmt_id(scope, ref)}, which does not exist"
+                        f"{s.label}: {key} points at {fmt_id(kind, scope, ref)}, which does not exist"
                     )
                 elif ref == s.spec_id:
                     problems.append(f"{s.label}: {key} points at itself")
 
     by_id = {s.spec_id: s for s in specs}
-    for s in specs:
+    for s in specs if kind is SPEC else ():
         # Supersession is a two-sided claim: the replaced spec must agree it was replaced.
         for ref in s.refs("Supersedes"):
             other = by_id.get(ref)
@@ -480,11 +591,11 @@ def cmd_check(docs: Path, links: IssueLinks, repo_root: Path | None, scope: str 
                 continue
             if s.spec_id not in other.refs("Superseded-by"):
                 problems.append(
-                    f"{fmt_id(scope, ref)}: superseded by {s.label} but its Superseded-by does not say so"
+                    f"{fmt_id(kind, scope, ref)}: superseded by {s.label} but its Superseded-by does not say so"
                 )
             if other.meta.get("Status", "").strip() != "Superseded":
                 problems.append(
-                    f"{fmt_id(scope, ref)}: superseded by {s.label} but its Status is not 'Superseded'"
+                    f"{fmt_id(kind, scope, ref)}: superseded by {s.label} but its Status is not 'Superseded'"
                 )
         # Related is symmetric too: navigation has to work from both ends, or the
         # candidate filter finds the pair from one direction and misses it from the other.
@@ -492,7 +603,7 @@ def cmd_check(docs: Path, links: IssueLinks, repo_root: Path | None, scope: str 
             other = by_id.get(ref)
             if other and s.spec_id not in other.refs("Related"):
                 problems.append(
-                    f"{s.label}: Related names {fmt_id(scope, ref)}, which does not name it back"
+                    f"{s.label}: Related names {fmt_id(kind, scope, ref)}, which does not name it back"
                 )
 
     # Another catalog's ids cannot be resolved from here. Listing them keeps a typo in a
@@ -508,7 +619,7 @@ def cmd_check(docs: Path, links: IssueLinks, repo_root: Path | None, scope: str 
 
     # A Components entry that names a path nobody can resolve silently shrinks the
     # candidate filter — the failure this catalog exists to prevent.
-    if repo_root is not None:
+    if kind is SPEC and repo_root is not None:
         if not repo_root.is_dir():
             print(f"warning: repo root {repo_root} not found — skipping component path checks",
                   file=sys.stderr)
@@ -539,15 +650,15 @@ def cmd_check(docs: Path, links: IssueLinks, repo_root: Path | None, scope: str 
         if specs:
             problems.append("index.md is missing — run `rebuild`")
     else:
-        _, current = split_index(index)
+        _, current = split_index(index, kind)
         if current is None:
             problems.append("index.md has no GENERATED marker — run `rebuild`")
-        elif current.strip() != index_body(specs, links).strip():
-            problems.append("index.md is out of sync with the specs — run `rebuild`")
+        elif current.strip() != index_body(specs, links, kind).strip():
+            problems.append(f"index.md is out of sync with the {kind.noun}s — run `rebuild`")
 
     for p in problems:
         print(p)
-    print(f"\n{len(specs)} spec(s) checked, {len(problems)} problem(s) found.")
+    print(f"\n{len(specs)} {kind.noun}(s) checked, {len(problems)} problem(s) found.")
     return 1 if problems else 0
 
 
@@ -558,10 +669,11 @@ def cmd_related(
     if exclude:
         # A malformed --exclude that matched nothing would let the spec match itself and
         # sort to the top of the candidates — so it is an error, not a no-op.
-        m = re.fullmatch(rf"(?:{re.escape(id_prefix(scope))})?(\d+)", exclude.strip())
+        m = re.fullmatch(rf"(?:{re.escape(id_prefix(SPEC, scope))})?(\d+)", exclude.strip())
         if not m:
             raise CatalogError(
-                f"--exclude {exclude!r} is not an id of this catalog ({id_prefix(scope)}NNNN or NNNN)"
+                f"--exclude {exclude!r} is not an id of this catalog "
+                f"({id_prefix(SPEC, scope)}NNNN or NNNN)"
             )
         skip_id = int(m.group(1))
     specs, problems = load_specs(ensure_docs(docs), scope)
@@ -617,7 +729,17 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument(
-        "--docs", default=Path("docs/specs"), type=Path, help="spec directory (default: docs/specs)"
+        "--kind",
+        default="spec",
+        choices=KINDS,
+        help="what the catalog holds (default: spec)",
+    )
+    ap.add_argument(
+        "--docs",
+        default=None,
+        type=Path,
+        help="catalog directory (default: docs/specs; required with --kind adr, whose "
+             "location is the project's choice)",
     )
     ap.add_argument(
         "--issue-url",
@@ -651,11 +773,12 @@ def main() -> int:
              "catalog's filenames; needed only for the first spec of a scoped catalog)",
     )
 
-    # Accept --docs/--issue-url on either side of the subcommand. Both orders read naturally,
+    # Accept the options on either side of the subcommand. Both orders read naturally,
     # and being strict here only buys a usage error on the first try and a retry on the
     # second. SUPPRESS keeps the subparser from clobbering a value given before it.
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--docs", default=argparse.SUPPRESS, type=Path, help="spec directory")
+    common.add_argument("--kind", default=argparse.SUPPRESS, choices=KINDS, help="what the catalog holds")
+    common.add_argument("--docs", default=argparse.SUPPRESS, type=Path, help="catalog directory")
     common.add_argument("--issue-url", default=argparse.SUPPRESS, type=issue_url_arg, help="link template")
     common.add_argument("--host", default=argparse.SUPPRESS, help="older shorthand for --issue-url")
     common.add_argument("--repo-root", default=argparse.SUPPRESS, type=Path, help="repo root")
@@ -665,19 +788,25 @@ def main() -> int:
 
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("next-id", parents=[common], help="print the next free SPEC id")
+    sub.add_parser("next-id", parents=[common], help="print the next free id")
     sub.add_parser("rebuild", parents=[common], help="regenerate index.md")
     sub.add_parser(
         "check", parents=[common], help="validate the catalog (exits non-zero on problems)"
     )
 
-    rel = sub.add_parser("related", parents=[common], help="find reconciliation candidates")
+    rel = sub.add_parser("related", parents=[common], help="find reconciliation candidates (specs only)")
     rel.add_argument("--areas", default="", help="comma-separated areas")
     rel.add_argument("--components", default="", help="comma-separated components")
     rel.add_argument("--exclude", default=None, help="spec id to exclude, e.g. SPEC-0043")
 
     args = ap.parse_args()
 
+    kind = KINDS[args.kind]
+    docs = args.docs or kind.default_docs
+    if docs is None:
+        ap.error(f"--kind {args.kind} needs --docs: where they live is the project's choice")
+    if args.cmd == "related" and kind is not SPEC:
+        ap.error("related reads Areas and Components, which only specs have")
     if args.issue_url and args.host:
         ap.error("--issue-url and --host are alternatives; pass one")
     if args.issue_url:
@@ -688,19 +817,20 @@ def main() -> int:
         links = IssueLinks()
 
     try:
-        scope = resolve_scope(ensure_docs(args.docs), args.scope)
+        require_kind(ensure_docs(docs), kind)
+        scope = resolve_scope(docs, args.scope, kind)
         if args.cmd == "next-id":
-            return cmd_next_id(args.docs, scope)
+            return cmd_next_id(docs, scope, kind)
         if args.cmd == "rebuild":
-            return cmd_rebuild(args.docs, links, scope)
+            return cmd_rebuild(docs, links, scope, kind)
         if args.cmd == "check":
             root = None
             if not getattr(args, "no_path_check", False):
-                root = args.repo_root if getattr(args, "repo_root", None) else args.docs.resolve().parent.parent
-            return cmd_check(args.docs, links, root, scope)
+                root = args.repo_root if getattr(args, "repo_root", None) else docs.resolve().parent.parent
+            return cmd_check(docs, links, root, scope, kind)
         if args.cmd == "related":
             return cmd_related(
-                args.docs, args.areas.split(","), args.components.split(","), args.exclude, scope
+                docs, args.areas.split(","), args.components.split(","), args.exclude, scope
             )
     except CatalogError as e:
         print(f"error: {e}", file=sys.stderr)
