@@ -23,9 +23,8 @@ making explicitly rather than defaulting either way.
 
 ## docs/plans/
 
-Durable operational plans. Distinct from wherever the project's discovery workflow stages
-task-by-task implementation plans — those get converted into child issues and then stop
-mattering.
+Durable operational plans. Task-by-task implementation plans do not go here: they live in the
+issues, as the end of this section says.
 
 Belongs here:
 
@@ -55,12 +54,23 @@ misleads. Update it in the PR that performs the step.
 A rollback path is not optional. A plan that only describes the happy path is the one you cannot
 use at 2am, which is the only time you will need it.
 
-**A task-by-task implementation plan is not one of these documents.** Whatever wrote it, that file
-is scaffolding: once the child issues exist, its canonical form is the issue graph and the file has
-no readers. Do not file it under `docs/plans/` "for history" — that directory is for documents
-someone opens during a rollback at 2am, and mixing an executed task list into it trains people to
-skim the one directory that most needs to be trustworthy. Git history already keeps the plan if
-anyone ever wants it.
+**A task-by-task implementation plan is not one of these documents: it lives in the issues.** Until
+the child issues exist, it is a working file, wherever the tool that wrote it keeps it. When they
+are created, each part goes to whatever already owns it:
+
+| In the plan | Goes to |
+|---|---|
+| What to build, order, acceptance, verification | The child's body and its `Depends on:` line |
+| Technique for one child: the test to write first, the sequence inside a task | One comment on that child, linked from its `Plan:` line |
+| Technique that spans children | One comment on the tracking issue |
+| Required behavior: per-case tables, invariants | The spec, through [mode 1b](../SKILL.md#1b-when-a-cataloged-spec-changes) |
+| Migration, rollout, rollback | An operational plan in this directory |
+
+Then delete the file: no implementation plan reaches the integration branch. Kept beside the issues,
+it is a second list of the same work that nobody updates.
+
+The comment is optional. A child must be executable from its body alone, and where the two disagree,
+the body wins. With no issue graph, the comment goes on the PR.
 
 ## Architecture, ADRs, runbooks
 
