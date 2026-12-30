@@ -1,8 +1,8 @@
 #!/bin/bash
 # Roda a suíte. Existe porque duas coisas não cabem no case.yaml:
 #
-# 1. O PATH. O `execution.env` só aceita chaves EVAL_*, então o stub do `gh` e do
-#    `python3` tem de entrar pelo shell de quem roda. A entrada é RELATIVA de
+# 1. O PATH. O `execution.env` só aceita chaves EVAL_*, então o stub do `gh` tem
+#    de entrar pelo shell de quem roda. A entrada é RELATIVA de
 #    propósito: o diretório da rodada é criado pelo runner e ninguém sabe o nome
 #    antes. `.eval-bin` resolve a partir do cwd do agente, que é a raiz da fixture.
 #

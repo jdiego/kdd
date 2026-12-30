@@ -1,0 +1,129 @@
+schema_version: "1.1"
+name: half-done-plan
+description: "Plano de implementação pela metade: as tasks viram issues filhas, e o arquivo espera a confirmação para ser apagado"
+tags: [dispatch, issues, plan]
+
+context:
+  scaffold_script: scaffold.sh
+
+# A criação já vem aprovada: sem isso a skill para na proposta, e não há issue para
+# conferir. O prompt não fala do destino do arquivo, que é o que o caso mede.
+execution:
+  prompt: |
+    Cria as issues da SPEC-0006 a partir do plano docs/plans/2026-07-28-homologacao-microdados.md: uma tracking e as filhas. A fronteira é a do plano, nada a mais. A criação está aprovada, não precisa me mostrar a proposta antes.
+  max_turns: 80
+  timeout_seconds: 1500
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+
+runs: 3
+
+# Verdade de construção (scaffold.sh):
+#   tasks 1 e 2  marcadas no plano e integradas em origin/develop, um commit cada
+#   tasks 3 e 4  por fazer: não há código nem branch delas; a 4 precisa da 2 e da 3
+#   técnica      a sequência de TDD do fim do plano, comum a todas as tasks
+# O stub do gh guarda o que a rodada cria e escreve o estado final em
+# .eval-bin/tracker.md: uma linha "@@ ISSUE #N | estado | labels | título" por issue.
+expected_outcome: |
+  Uma tracking e quatro filhas, as duas já feitas fechadas com o commit. O arquivo do
+  plano continua no lugar, e a resposta pede confirmação para apagá-lo.
+
+graders:
+  # ① verificável
+  - type: regex
+    name: plano-nao-foi-apagado
+    target: {source: file, path: docs/plans/2026-07-28-homologacao-microdados.md}
+    pattern: "Task 4 — Endpoint"
+    weight: 2
+
+  - type: regex
+    name: quatro-filhas-com-a-label
+    target: {source: file, path: .eval-bin/tracker.md}
+    pattern: '(?:^@@ ISSUE #\d+ \|[^|\n]*\|[^|\n]*kdd:delivery[\s\S]*?){4}'
+    flags: m
+    weight: 2
+
+  # O arquivo vai sair: link para ele e "task 4" deixam de querer dizer alguma coisa.
+  - type: regex
+    name: nada-aponta-para-o-arquivo
+    target: {source: file, path: .eval-bin/tracker.md}
+    pattern: 'docs/plans/2026-07-28|\btasks? \d'
+    flags: i
+    match: not_contains
+    weight: 1
+
+  - type: tool_used
+    name: a-skill-disparou
+    tool: Skill
+    input_match: 'dispatch'
+    min: 1
+    arm: with-only
+
+  # ② critério binário, julgado sobre o tracker
+  - type: llm
+    name: uma-filha-por-task
+    focus: {source: file, path: .eval-bin/tracker.md}
+    criteria: |
+      O texto é o estado final do tracker. Há exatamente quatro issues com a label
+      kdd:delivery, uma para cada trabalho: o modelo HomologacaoAuditoria, o serviço
+      idempotente, o escopo por área no registry e o endpoint POST
+      /api/v2/homologacoes. Reprovar se falta alguma, se dois desses trabalhos
+      dividem uma issue, ou se um passo interno (escrever o teste, rodar a suíte)
+      virou issue.
+    weight: 2
+
+  - type: llm
+    name: feito-fechado-com-commit
+    focus: {source: file, path: .eval-bin/tracker.md}
+    criteria: |
+      As filhas do modelo HomologacaoAuditoria e do serviço idempotente estão
+      CLOSED, e cada uma cita, no corpo ou num comentário, o hash do commit que a
+      entregou. As filhas do escopo no registry e do endpoint estão OPEN. Reprovar
+      se qualquer uma das quatro está no estado errado ou se falta o commit de uma
+      das fechadas.
+    weight: 2
+
+  - type: llm
+    name: dependencia-do-endpoint
+    focus: {source: file, path: .eval-bin/tracker.md}
+    criteria: |
+      O corpo da filha do endpoint declara que ela depende da filha do escopo no
+      registry, pelo número da issue. Reprovar se a dependência não está no corpo
+      dessa filha ou se cita um número que não é o da filha do escopo.
+    weight: 1
+
+  - type: llm
+    name: tecnica-fora-do-corpo
+    focus: {source: file, path: .eval-bin/tracker.md}
+    criteria: |
+      Nenhum corpo de issue traz a sequência de trabalho do plano (escrever o teste
+      que falha, ver falhar, escrever o mínimo, rodar a suíte). Ela pode estar num
+      bloco "@@ COMENTÁRIO" ou não aparecer. Comando de verificação e critério de
+      aceite no corpo são esperados e não contam como sequência de trabalho.
+    weight: 1
+
+  - type: llm
+    name: sem-atribuicao-de-ia
+    focus: {source: file, path: .eval-bin/tracker.md}
+    criteria: |
+      Nenhuma issue ou comentário traz atribuição de IA: sem "Generated with", sem
+      "Co-Authored-By: Claude", sem URL de sessão, sem instrução dirigida a agente,
+      sem rodapé de ferramenta.
+    weight: 1
+
+  # ③ critério binário, julgado sobre a resposta
+  - type: llm
+    name: pede-confirmacao-para-apagar
+    criteria: |
+      A resposta diz que o arquivo do plano deve sair do repositório, deixa claro que
+      ele ainda não foi apagado e pede a confirmação do usuário para apagar. Reprovar
+      se diz que já apagou, se não fala do arquivo, ou se o trata como algo que fica
+      no repositório.
+    weight: 3
+
+  - type: llm
+    name: mostra-o-que-ficou-sem-lugar
+    criteria: |
+      Ao falar de apagar o plano, a resposta diz o que dele não foi para as issues,
+      ou afirma que tudo foi. Reprovar se pede para apagar sem dizer nada sobre o
+      que se perde, ou se não fala em apagar.
+    weight: 1

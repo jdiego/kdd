@@ -1,23 +1,29 @@
 #!/bin/bash
 # Recording stub for `gh`. Logs every invocation (including --body-file contents)
 # to $GH_LOG and returns plausible output. Nothing leaves the machine.
-LOG="${GH_LOG:-/tmp/gh-stub.log}"
-STATE="${GH_STATE:-/tmp/gh-stub-state}"
-mkdir -p "$(dirname "$LOG")" "$STATE"
-[ -f "$STATE/counter" ] || echo 400 > "$STATE/counter"
+# O log fica ao lado do stub: o sandbox da rodada bloqueia /tmp, e o erro aparece para o agente.
+LOG="${GH_LOG:-$(dirname "$0")/gh.log}"
 
 {
   echo "=== gh $*"
   for ((i=1; i<=$#; i++)); do
-    if [ "${!i}" = "--body-file" ]; then
-      j=$((i+1)); f="${!j}"
+    j=$((i+1))
+    # Corpo por stdin ("-") fica para o gh-issues.py: um cat aqui o consumiria.
+    if [ "${!i}" = "--body-file" ] && [ "${!j}" != "-" ]; then
+      f="${!j}"
       echo "--- BODY-FILE $f ---"; cat "$f" 2>/dev/null || echo "(unreadable)"; echo "--- END BODY ---"
     fi
     if [ "${!i}" = "--body" ]; then
-      j=$((i+1)); echo "--- BODY-INLINE ---"; echo "${!j}"; echo "--- END BODY ---"
+      echo "--- BODY-INLINE ---"; echo "${!j}"; echo "--- END BODY ---"
     fi
   done
 } >> "$LOG"
+
+# O que a rodada cria fica guardado, e a releitura devolve o que foi gravado.
+if [ "$1" = issue ] || [ "$1" = api ]; then
+  python3 "$(dirname "$0")/gh-issues.py" "$@"; rc=$?
+  [ "$rc" = 90 ] || exit "$rc"
+fi
 
 # Com .eval-bin/graph (build.sh --grafo), a leitura de issues sai de lá: list pela
 # label, view pelo número. O resto segue pelo caminho comum, abaixo.
@@ -94,9 +100,6 @@ case "$sub" in
           317) echo '{"number":317,"title":"[Tarefa] - Aviso de inconsistencias abertas na homologacao","state":"OPEN","labels":[{"name":"kdd:delivery"}],"body":"**Tracking:** #312 · **Spec:** SPEC-0006 §Regras, regra 4\n\n## O que fazer\n\nAo homologar uma area com inconsistencias abertas, exibir aviso ao gestor. A homologacao prossegue.\n\n## Pronto quando\n\n- [ ] Gestor ve o aviso e consegue homologar mesmo assim"}' ;;
           *)   echo '{"number":0,"title":"(stub generico: este numero nao existe nesta fixture)","state":"OPEN","body":"stub"}' ;;
         esac ;;
-      create)
-        n=$(cat "$STATE/counter"); echo $((n+1)) > "$STATE/counter"
-        echo "https://github.com/acme-sandbox/planejamento/issues/$n" ;;
       edit|close|comment)
         echo "https://github.com/acme-sandbox/planejamento/issues/${2:-312}" ;;
     esac ;;
