@@ -61,6 +61,7 @@ are created, each part goes to whatever already owns it:
 | In the plan | Goes to |
 |---|---|
 | Each task someone can verify on its own: what to build, order, where it stops, acceptance, verification | A child issue (sub-issue) of its own: the body and its `Depends on:` line |
+| Work already done, judged from the diff and not from the plan's checkbox | A child too: closed as completed, with the commit, if it is integrated; otherwise open, naming the branch or PR |
 | Technique for one child: the test to write first, the sequence inside a task | One comment on that child, linked from its `Plan:` line |
 | Technique that spans children | One comment on the tracking issue |
 | Required behavior: per-case tables, invariants | The spec, through [mode 1b](../SKILL.md#1b-when-a-cataloged-spec-changes) |
@@ -69,6 +70,11 @@ are created, each part goes to whatever already owns it:
 Then delete the file: no implementation plan reaches the integration branch. Kept beside the issues,
 it is a second list of the same work that nobody updates. Only the file goes away: splitting the plan
 into child issues is encouraged.
+
+**Delete it only when every row above has landed and the user agrees.** First show them what has no
+home, including technique you chose not to post. If git does not track the file, say so: that
+deletion cannot be undone. If an open child still links to the file, relink it first ("Updating an
+existing graph" in `issue-graph.md`).
 
 The comment is optional. A child must be executable from its body alone, and where the two disagree,
 the body wins. With no issue graph, the comment goes on the PR.

@@ -268,6 +268,14 @@ straight through the boundary the tracking issue exists to draw: touching everyt
 nothing. Technique that several children share goes in one comment on the tracking issue, and each
 child that needs it links that one too.
 
+**Rewrite it for the tracker before posting.** The plan was written for someone holding the whole
+file, and the comment has other readers:
+
+- "Task 4" becomes the number of the issue it turned into. The file that explained it is going away.
+- Instructions to agents and names of skills come out. In a comment they are AI attribution.
+- If more people can read the tracker than the code, private code and internal hosts stay out. When
+  you cannot tell who reads it, ask.
+
 **Name the stop point in the body, not just the start.** A child that says where to begin and not
 where to end lets its executor run into the next one. Two references, two jobs: the spec section says
 what correct means, the stop says how far this issue reaches. Write it as a sentence that names the
@@ -296,8 +304,9 @@ of it lives in the spec, and a copy is a future contradiction.
 Two-stage, because issues are outward-facing and awkward to unwind.
 
 **Stage 1 — propose the tracking issue in chat.** Full body, plus the proposed child list as
-titles only and any impediment to be filed as an issue. This is where the delivery boundary gets
-agreed. Wait for approval.
+titles only and any impediment to be filed as an issue. If there is a plan file, say that it will be
+split into the issues and then deleted. This is where the delivery boundary gets agreed. Wait for
+approval.
 
 If reconciliation left a decision open and this delivery is proceeding anyway, the proposal is the
 one moment all three marks are visible together — so show them: the decision issue already exists
@@ -317,15 +326,25 @@ domain label, the user as assignee, and its body:
 Pass the body from a file, never as inline text: shell quoting mangles Markdown, and a mangled
 issue body is a silent failure you will not notice until someone reads it.
 
-**If there was a plan, its comments come after the children.** Post them, add each child's `Plan:`
-line now that its comment has a URL, and only then delete the plan file.
+**If there was a plan, move it in this order, and delete the file last:**
+
+1. Before creating the children, send any requirement the spec lacks through
+   [mode 1b](../SKILL.md#1b-when-a-cataloged-spec-changes). The children link to that section.
+2. Create a child for work already done too, or a re-run will open one for it. Judge from the diff,
+   not from the plan's checkbox: integrated, close it as completed with the commit; otherwise leave
+   it open and name the branch or PR.
+3. Post each comment from a file, like the bodies, and read it back from the tracker. Once the plan
+   is gone, a mangled comment is the only copy.
+4. Add each child's `Plan:` line, now that its comment has a URL.
+5. Delete the plan file under the conditions in `durable-docs.md` ("docs/plans/").
 
 **Backfill the placeholders in the child bodies too, not only in the tracking checklist.** While
 drafting you do not have the numbers yet, so children reference each other by placeholder — `#A`,
 `#N2`, "the route task". After creation it is obvious to fix the tracking checklist, because you
 are already editing it. The child bodies are the ones that get forgotten, and a dependency reading
 _"must close before #E opens the route"_ or `Depends on: #N2` names nothing. Sweep them: list the
-open `kdd:delivery` issues and select the ones whose body still matches `#[A-Z]\b|#N[0-9]`.
+open `kdd:delivery` issues and select the ones whose body still matches `#[A-Z]\b|#N[0-9]`. Sweep
+the plan comments too, also for the plan's own numbering ("task 4").
 
 Any issue that matches still carries a placeholder. A dependency nobody can resolve is worse than
 no dependency stated: it looks like the ordering was thought through.
@@ -368,6 +387,8 @@ Close a child only when the work itself stopped being needed.
 | Child exists, unchanged | Leave it alone |
 | Child exists, no `Depends on:` line, but the checklist gives it a dependency | Add the line; mechanical |
 | Child exists, scope changed | Edit the body. Note what changed in a comment |
+| Child has a `Plan:` comment, and there is new technique | Edit that comment. Never post a second one |
+| Child's `Plan:` links to a plan file | Move its part to a comment and relink, before the file is deleted; mechanical |
 | New child needed | Create it, add it to the tracking checklist |
 | Child no longer needed | Close with a comment saying why. Do not delete |
 | Boundary changed | Edit the tracking body |

@@ -324,8 +324,8 @@ ADR. The person on call → `docs/plans/` or a runbook.
 encouraged: each task someone can verify on its own becomes one, and its body says what to build,
 what it depends on and where it stops. Technique — the failing test to write first, the sequence
 inside one task — goes to one comment on the child it serves, linked from its `Plan:` line. Only the
-file goes away: it is deleted and never reaches the integration branch, because a second copy is how
-two lists of the same work drift.
+file goes away, because a second copy is how two lists of the same work drift: it never reaches the
+integration branch, and it is deleted once every part has a home and the user agrees.
 
 **When a child's body and that comment disagree, the body wins.** The body is canonical for scope
 and acceptance; the comment is reference for technique.
