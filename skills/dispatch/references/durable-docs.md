@@ -5,6 +5,7 @@ Deciding what survives the delivery, and keeping it honest afterwards.
 - [The lifespan test](#the-lifespan-test)
 - [docs/plans/](#docsplans)
 - [Architecture, ADRs, runbooks](#architecture-adrs-runbooks)
+- [Numbering and index](#numbering-and-index)
 - [Follow-ups and decisions](#follow-ups-and-decisions)
 
 ## The lifespan test
@@ -38,11 +39,13 @@ The test: **would someone want this open during an incident, months from now?** 
 durable, and the reason is that these documents are read under time pressure by someone who was
 not involved in building the thing.
 
-`docs/plans/YYYY-MM-DD-<topic>.md`, with a header that links back:
+`docs/plans/PLAN-NNNN-<slug>.md`, numbered and indexed as in
+[Numbering and index](#numbering-and-index), with a header that links back:
 
 ```markdown
-# Cutover: resolution engine to v2 routes
+# PLAN-NNNN — Cutover: resolution engine to v2 routes
 
+**Date:** YYYY-MM-DD
 **Spec:** SPEC-0042
 **Tracking:** <owner>/<tracker>#312
 **Status:** Planned | In progress | Completed | Rolled back
@@ -84,7 +87,8 @@ have. Route it:
 | Something operators must know | Runbook or `docs/plans/` |
 | Interesting but affects nobody | Nowhere. Let it go |
 
-An ADR, when one is warranted:
+An ADR, when one is warranted, numbered and indexed as in
+[Numbering and index](#numbering-and-index):
 
 ```markdown
 # ADR-NNNN — <decision>
@@ -106,6 +110,55 @@ An ADR, when one is warranted:
 The consequences section is what makes an ADR worth writing. A record of what was decided without
 what it cost is a changelog entry; the cost is what the next person needs when they consider
 reversing it.
+
+## Numbering and index
+
+Every ADR and every operational plan has an id, in its filename and its title, and one row in the
+`index.md` of its directory. A repository that already numbers or indexes them its own way
+(`0007-title.md`, a list in a `README.md`) keeps that form and continues that sequence by hand: the
+script below does not read it.
+
+| | Without scope | With scope |
+|---|---|---|
+| ADR | `ADR-NNNN-<slug>.md` | `ADR-<SCOPE>-NNNN-<slug>.md` |
+| Plan | `PLAN-NNNN-<slug>.md` | `PLAN-<SCOPE>-NNNN-<slug>.md` |
+
+**Scope** follows the rule for spec catalogs ("Filenames and slugs" in `spec-catalog.md`), applied to
+each kind separately: a single ADR directory may go unscoped even where the specs are scoped, and
+once there is a second one, every ADR directory is scoped. The same goes for plans. Reuse the scope
+name the module's spec catalog already has, and always cite the full id.
+
+**The number and the index come from `spec_index.py`**, with `--kind`. Resolve `$KDD` as `SKILL.md`
+says ("The catalog script"):
+
+```bash
+# Next free number: the highest plus one. A gap stays a gap, since something may still cite it
+python3 "$KDD" --kind plan next-id
+
+# Regenerate docs/plans/index.md
+python3 "$KDD" --kind plan rebuild
+
+# Validate the catalog. Exits non-zero on any problem — wire it into CI
+python3 "$KDD" --kind plan check
+
+# ADRs: same commands, but --docs is mandatory, because where they live is the project's choice
+python3 "$KDD" --kind adr --docs <adr directory> next-id
+
+# First document of a scoped catalog. Later runs read the scope from the files
+python3 "$KDD" --kind adr --docs <adr directory> --scope AUTH next-id
+```
+
+- **`rebuild` in the commit that adds a file or changes its `Status`**, including the `Status` of an
+  ADR being superseded. `check` fails when the index and the files disagree.
+- **`check` after updating from the target branch, before the PR.** Two branches can take the same
+  number under different slugs, and git merges both without a conflict. Whoever merges second
+  renumbers.
+- **Every field in the template is required.** `Spec` and `Tracking` may say `None`. The script
+  checks the form of `Spec`, not that the spec exists: open it.
+- **A task-by-task implementation plan gets no id**: it would make scaffolding look durable.
+- **A plan still named `YYYY-MM-DD-<topic>.md`** is a warning in `check`, not a failure. If it is
+  operational, link it above the generated marker, and number it the next time someone edits it:
+  `git mv`, move the date to `Date`, update the links to the old name.
 
 ## Follow-ups and decisions
 

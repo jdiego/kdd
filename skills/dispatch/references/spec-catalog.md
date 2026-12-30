@@ -237,6 +237,10 @@ python3 "$KDD" --docs docs/specs --issue-url 'https://gitlab.example.com/{repo}/
 python3 "$KDD" --docs auth/docs/specs --scope AUTH next-id
 ```
 
+The same script catalogs ADRs and operational plans with `--kind adr` and `--kind plan`, covered in
+`durable-docs.md`. Without `--kind` it assumes specs, and stops on a directory that holds only
+another kind.
+
 `--scope` is needed only for the first spec of a scoped catalog; after that the script reads it
 from the filenames and stops with an error if a `--scope` disagrees or the catalog mixes forms.
 `next-id` prints only the number either way: the id is `SPEC-<SCOPE>-` plus it. `check` verifies

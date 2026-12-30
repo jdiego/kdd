@@ -144,6 +144,8 @@ Run through this before handing off to the project's PR-opening procedure:
 - [ ] Verification evidence is real command output, with skips declared
 - [ ] Durable docs updated **in this PR** if behavior changed — spec status, architecture, ADR,
       runbook, `docs/plans/` status
+- [ ] If an ADR or an operational plan was added or changed: index rebuilt, and `check` clean after
+      updating from the target branch (`references/durable-docs.md`)
 - [ ] Follow-ups and unresolved decisions filed as issues and linked, not left as prose
 - [ ] Spec `**Status:**` reflects reality (`Delivered` when this PR completes the effort)
 - [ ] Compression test applied: under budget, actionable standalone, no duplicated reasoning

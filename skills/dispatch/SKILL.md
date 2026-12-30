@@ -126,7 +126,8 @@ them — do that one well rather than dragging the user through the whole pipeli
 ## The catalog script (any mode that touches the catalog)
 
 Id allocation, the index, and candidate selection belong to `scripts/spec_index.py` — not to
-reading the directory yourself. It lives in this skill's own directory, next to this file, so
+reading the directory yourself. With `--kind adr` or `--kind plan` it also numbers and indexes ADRs
+and operational plans. It lives in this skill's own directory, next to this file, so
 `python3 scripts/spec_index.py` from the repo root will not find it. Resolve it once per session.
 
 **Use this skill's own directory first** — the agent that loaded the skill usually knows where it
@@ -367,7 +368,8 @@ Two labels, and conflating them is how work disappears:
 Filing a decision as a follow-up is how decisions get dropped: it looks actionable, so nobody
 escalates it, and it ages in the backlog while everyone assumes someone else resolved it.
 
-Destinations, templates and the ADR format are in **`references/durable-docs.md`**.
+Destinations, templates, and how ADRs and plans are numbered and indexed are in
+**`references/durable-docs.md`**.
 
 ## 5. Close the loop in the PR
 
