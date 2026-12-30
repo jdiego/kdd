@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Catalog helper for Knowledge-Driven Delivery specs, ADRs and operational plans.
+"""Catalog helper for Knowledge-Driven Delivery specs and ADRs.
 
 Specs live at docs/specs/SPEC-NNNN-<slug>.md with a plain-Markdown metadata block
 directly under the title. A repository with several catalogs (one per module, say) gives
@@ -15,9 +15,8 @@ each a scope, and its ids become SPEC-<SCOPE>-NNNN; see --scope.
     **Supersedes:** None
     **Tracking:** owner/tracker#312
 
-ADRs (ADR-NNNN) and operational plans (PLAN-NNNN) are cataloged the same way, one kind per
-directory, with --kind adr or --kind plan. Each kind has its own fields and statuses (see
-KINDS); ids, scopes and the index work alike.
+ADRs (ADR-NNNN) are cataloged the same way, in a directory of their own, with --kind adr.
+Each kind has its own fields and statuses (see KINDS); ids, scopes and the index work alike.
 
 Subcommands:
     next-id   allocate the next free id
@@ -107,30 +106,17 @@ ADR = Kind(
     required=("Status", "Date", "Spec"),
     not_blank=("Status", "Date"),
     # An ADR names its replacement inside Status, so Status is also its reference field.
-    statuses=("Accepted", "Superseded by ADR-NNNN"),
+    # Deprecated: the decision no longer holds and nothing replaced it.
+    statuses=("Accepted", "Deprecated", "Superseded by ADR-NNNN"),
     ref_fields=("Status",),
     columns=("Status", "Date", "Spec"),
 )
-PLAN = Kind(
-    noun="plan",
-    prefix="PLAN",
-    header="# Operational plans\n",
-    empty="_No operational plans yet._",
-    required=("Status", "Date", "Spec", "Tracking"),
-    not_blank=("Status", "Date"),
-    statuses=("Planned", "In progress", "Completed", "Rolled back"),
-    ref_fields=(),
-    columns=("Status", "Date", "Spec", "Tracking"),
-    default_docs=Path("docs/plans"),
-)
-KINDS = {"spec": SPEC, "adr": ADR, "plan": PLAN}
+KINDS = {"spec": SPEC, "adr": ADR}
 
 # A spec in or past delivery must name the effort tracking it, or the catalog cannot
 # answer "where is this being built?" — which is half of what the catalog is for.
 STATUS_REQUIRING_TRACKING = ("In delivery", "Delivered")
 SUPERSEDED_ADR_RE = re.compile(r"Superseded by ADR-[A-Za-z0-9-]+")
-# Plans were named by date before they had ids, and a directory may still hold some.
-DATED_PLAN_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-.+\.md$")
 
 EMPTY_VALUES = {"", "none", "n/a", "-", "—", "tbd", "todo", "pending"}
 
@@ -234,7 +220,7 @@ def resolve_scope(docs: Path, given: str | None, kind: Kind = SPEC) -> str | Non
 
 @dataclass
 class Spec:
-    """One cataloged document. An ADR or a plan is read the same way, told apart by `kind`."""
+    """One cataloged document. An ADR is read the same way, told apart by `kind`."""
 
     path: Path
     spec_id: int
@@ -319,13 +305,6 @@ def parse_spec(
     return Spec(path, spec_id, title, meta, scope, kind), problems
 
 
-def dated_plans(docs: Path, kind: Kind) -> list[str]:
-    """Plans still named by date. No id to index them by, and not a malformed file either."""
-    if kind is not PLAN:
-        return []
-    return sorted(p.name for p in docs.glob("*.md") if DATED_PLAN_RE.match(p.name))
-
-
 def load_specs(
     docs: Path, scope: str | None = None, kind: Kind = SPEC
 ) -> tuple[list[Spec], list[str]]:
@@ -333,9 +312,8 @@ def load_specs(
     specs: list[Spec] = []
     problems: list[str] = []
     pattern = file_re(kind, scope)
-    skip = {"index.md", *dated_plans(docs, kind)}
     for path in sorted(docs.glob("*.md")):
-        if path.name in skip:
+        if path.name == "index.md":
             continue
         if not pattern.match(path.name):
             problems.append(
@@ -664,16 +642,6 @@ def cmd_check(
                     file=sys.stderr,
                 )
 
-    # Not a failure: a dated file may be an implementation plan, which takes no id, and an
-    # operational one is numbered when it is next edited, not in a sweep.
-    if dated := dated_plans(docs, kind):
-        print(
-            f"warning: {len(dated)} plan(s) named by date have no id, so `rebuild` leaves them out:",
-            file=sys.stderr,
-        )
-        for name in dated:
-            print(f"  {name}", file=sys.stderr)
-
     # The index is what reconciliation reads. If it drifts from the specs, every
     # "no conflict" verdict computed from it is unreliable — so drift is a failure,
     # not a cosmetic issue.
@@ -770,8 +738,8 @@ def main() -> int:
         "--docs",
         default=None,
         type=Path,
-        help="catalog directory (default: docs/specs, or docs/plans with --kind plan; "
-             "required with --kind adr, whose location is the project's choice)",
+        help="catalog directory (default: docs/specs; required with --kind adr, whose "
+             "location is the project's choice)",
     )
     ap.add_argument(
         "--issue-url",
