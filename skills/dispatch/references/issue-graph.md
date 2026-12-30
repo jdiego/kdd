@@ -336,7 +336,10 @@ issue body is a silent failure you will not notice until someone reads it.
 3. Post each comment from a file, like the bodies, and read it back from the tracker. Once the plan
    is gone, a mangled comment is the only copy.
 4. Add each child's `Plan:` line, now that its comment has a URL.
-5. Delete the plan file under the conditions in `durable-docs.md` ("docs/plans/").
+5. Show the user what is in the plan and not in the issues, the spec or an operational plan,
+   including technique you chose not to post; if nothing is left over, say that. Then ask whether to
+   delete the file, and delete it only on their yes. Approval to create the issues is not that yes.
+   If git does not track the file, say that the deletion cannot be undone.
 
 **Backfill the placeholders in the child bodies too, not only in the tracking checklist.** While
 drafting you do not have the numbers yet, so children reference each other by placeholder — `#A`,

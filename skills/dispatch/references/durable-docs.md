@@ -71,10 +71,9 @@ Then delete the file: no implementation plan reaches the integration branch. Kep
 it is a second list of the same work that nobody updates. Only the file goes away: splitting the plan
 into child issues is encouraged.
 
-**Delete it only when every row above has landed and the user agrees.** First show them what has no
-home, including technique you chose not to post. If git does not track the file, say so: that
-deletion cannot be undone. If an open child still links to the file, relink it first ("Updating an
-existing graph" in `issue-graph.md`).
+**Delete it only when every row above has landed and the user agrees**, after seeing what is left
+over: the last step for a plan under "Creating them" in `issue-graph.md`. If an open child still
+links to the file, relink it first ("Updating an existing graph", same file).
 
 The comment is optional. A child must be executable from its body alone, and where the two disagree,
 the body wins. With no issue graph, the comment goes on the PR.
