@@ -146,6 +146,8 @@ Run through this before handing off to the project's PR-opening procedure:
       runbook, `docs/plans/` status
 - [ ] If an ADR was added or its `Status` changed: index rebuilt, and `check` clean after
       updating from the target branch (`references/durable-docs.md`)
+- [ ] The diff adds no task-by-task implementation plan; one the user chose to keep carries the notice
+      that the issues replaced it (`references/issue-graph.md`)
 - [ ] Follow-ups and unresolved decisions filed as issues and linked, not left as prose
 - [ ] Spec `**Status:**` reflects reality (`Delivered` when this PR completes the effort)
 - [ ] Compression test applied: under budget, actionable standalone, no duplicated reasoning

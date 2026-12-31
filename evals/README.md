@@ -1,6 +1,6 @@
 # Eval suite
 
-Run with `evals/run.sh` (it adds the gh/python3 stubs to PATH, grants the gated tools, sets a
+Run with `evals/run.sh` (it adds the gh stub to PATH, grants the gated tools, sets a
 sonnet judge, and reads the auth token from the Keychain). Each case runs with and without the
 plugin; the delta is what the skills add.
 
@@ -10,6 +10,11 @@ evals/run.sh --case catalog-conflict -j 3
 
 `build.sh --grafo <nome>` makes the `gh` stub serve the issues in `fixtures/graphs/<nome>/`: lists by
 `kdd:*` label, views by number. Without it the stub behaves as before.
+
+The stub remembers the issues and comments a run creates, so reading them back returns what was
+written. It leaves the final state in `.eval-bin/tracker.md`: point a `regex` grader's `target` or an
+`llm` grader's `focus` at that file to judge the issues themselves, not what the answer says about
+them. `tests/test_gh_stub.py` covers this.
 
 ## Running it costs usage
 

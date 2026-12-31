@@ -11,7 +11,7 @@
 #
 #   --catalogo-cheio   usa catalog-base (SPEC-0001..0011 + índice) no lugar das 8 specs da base
 #   --branch-entrega   cria feat/spec-0006-homologacao com as quatro tasks
-#   --stub-gh          instala o gh/python3 de mentira em .eval-bin
+#   --stub-gh          instala em .eval-bin o gh de mentira e atalhos para o git e o python3 reais
 #   --grafo NOME       o stub do gh serve as issues de graphs/NOME (implica --stub-gh)
 #   --arquivo SRC:DST  copia um arquivo da fixture para o repo (repetível)
 set -euo pipefail
@@ -46,7 +46,19 @@ done
 if [ "$STUB_GH" = 1 ]; then
   mkdir -p "$DEST/.eval-bin"
   cp "$FIX"/bin/* "$DEST/.eval-bin/"
+  # No macOS, /usr/bin/git e /usr/bin/python3 passam pelo xcrun, que falha no sandbox da rodada.
+  # O caminho real é resolvido aqui, fora dele.
+  for t in git python3; do
+    printf '#!/bin/bash\nexec %q "$@"\n' "$(xcrun -f "$t" 2>/dev/null || command -v "$t")" > "$DEST/.eval-bin/$t"
+  done
   chmod +x "$DEST"/.eval-bin/*
+  # O PATH do run.sh é relativo, e um `cd` do agente o faria cair no gh real. Na rodada, a fixture
+  # fica em <home isolado>/cwd: o shell do agente lê o caminho absoluto dali.
+  if [ "$(basename "$(dirname "$DEST")")/$(basename "$DEST")" = home/cwd ]; then
+    for rc in .zshenv .bashrc .profile; do
+      printf 'export PATH=%q:"$PATH"\n' "$DEST/.eval-bin" >> "$(dirname "$DEST")/$rc"
+    done
+  fi
   if [ -n "$GRAFO" ]; then cp -R "$FIX/graphs/$GRAFO" "$DEST/.eval-bin/graph"; fi
   # Fora do git: o stub é instrumento da rodada, e um `git status` sujo mudaria
   # o que o agente vê.
