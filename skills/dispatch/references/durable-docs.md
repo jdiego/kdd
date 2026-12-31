@@ -65,18 +65,16 @@ are created, each part goes to whatever already owns it:
 | Technique for one child: the test to write first, the sequence inside a task | One comment on that child, linked from its `Plan:` line |
 | Technique that spans children | One comment on the tracking issue |
 | Required behavior: per-case tables, invariants | The spec, through [mode 1b](../SKILL.md#1b-when-a-cataloged-spec-changes) |
+| A structural decision with alternatives and consequences | An ADR |
+| How the system is shaped, once it lands | The architecture doc |
 | Migration, rollout, rollback | An operational plan in this directory |
 
-Then delete the file: no implementation plan reaches the integration branch. Kept beside the issues,
-it is a second list of the same work that nobody updates. Only the file goes away: splitting the plan
-into child issues is encouraged.
+The order of the move, the notice the file carries meanwhile and when to delete it are under
+"Creating them" in `issue-graph.md`. If an open child still links to the file, relink it first
+("Updating an existing graph", same file).
 
-**Delete it only when every row above has landed and the user agrees**, after seeing what is left
-over: the last step for a plan under "Creating them" in `issue-graph.md`. If an open child still
-links to the file, relink it first ("Updating an existing graph", same file).
-
-The comment is optional. A child must be executable from its body alone, and where the two disagree,
-the body wins. With no issue graph, the comment goes on the PR.
+The comment is optional: a child must be executable from its body alone. With no issue graph, the
+comment goes on the PR.
 
 ## Architecture, ADRs, runbooks
 

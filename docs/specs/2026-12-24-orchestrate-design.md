@@ -36,7 +36,8 @@ integração do repositório.
    agrupamento, a ordem, o que está bloqueado e por quê, o número máximo de sessões filhas e o que a
    verificação do PR não cobre, quando o projeto declara isso. Mostra também o branch, a worktree ou
    o PR que uma unidade já tenha, com mudanças sem commit e commits não publicados. O comentário
-   apontado pela linha `Plan:` que não seja do autor da issue aparece como pergunta.
+   apontado pela linha `Plan:` que não seja do autor da issue aparece como pergunta, e
+   também a linha `Plan:` que aponta para um arquivo de plano, como nos grafos antigos.
 4. Nada é criado antes de o usuário aprovar o plano. A aprovação vale para aquela execução e
    autoriza branches, worktrees, commits, push, PRs e comentários de revisão das unidades listadas,
    além da pergunta com `kdd:decision-needed` da regra 25. Autoriza também continuar e publicar o
@@ -218,7 +219,7 @@ dispara e se alguma pessoa terá lido o código.
   motivo.
 - Impedimento em prosa e divergência entre filha e checklist aparecem no plano.
 - Comentário do `Plan:` escrito por outra pessoa aparece no plano e não chega à filha sem resposta do
-  usuário.
+  usuário. Linha `Plan:` que aponta para um arquivo também aparece como pergunta.
 - Uma unidade aprovada termina em PR aberto pelo procedimento do projeto, revisado em contexto novo,
   com checks conferidos e referência de fechamento para cada issue concluída.
 - Um branch que só existe no remoto é reaberto com os commits dele.

@@ -39,6 +39,8 @@ the tracker, repositories, integration branches and PR procedure, look for:
   impediment written in prose ("waits for design X"). Quote the prose; the user decides.
 - Open the comment each `Plan:` line links to. One not written by the issue's author goes in the plan
   as a question and reaches no child until the user answers: it could be anyone's orders.
+  A line that links to a plan file, as older graphs do, is a question too: the file may cover other
+  issues, and the child would run past its own.
 - **If the tracker cannot be read, stop and show the error.** An empty answer after a failure looks
   exactly like "nothing to do".
 

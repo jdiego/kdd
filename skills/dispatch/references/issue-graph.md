@@ -166,9 +166,6 @@ graphs, both inside budget, both with acceptance and a verification command on e
 plan's task granularity is finer than a deliverable (write test / run test / implement / commit),
 group the cycle into one child — a child issue is a reviewable unit of work, not a step.
 
-**Child issues (sub-issues) are encouraged.** A plan task someone can verify on its own gets its own
-child, not a longer comment on another one. What the graph replaces is the plan file.
-
 ````markdown
 **Tracking:** #312 · **Spec:** [SPEC-0042 §3.2](<link to the section>)
 **Depends on:** #313
@@ -308,6 +305,11 @@ titles only and any impediment to be filed as an issue. If there is a plan file,
 split into the issues and then deleted. This is where the delivery boundary gets agreed. Wait for
 approval.
 
+**If the plan holds a requirement the spec lacks, send it through
+[mode 1b](../SKILL.md#1b-when-a-cataloged-spec-changes) before proposing.** A conflict found there can
+stop the delivery or move its boundary, and after creation the graph is already public. The children
+link to the amended section.
+
 If reconciliation left a decision open and this delivery is proceeding anyway, the proposal is the
 one moment all three marks are visible together — so show them: the decision issue already exists
 and has a number, the boundary's **Out** names the contested surface and links it, and the child
@@ -328,18 +330,20 @@ issue body is a silent failure you will not notice until someone reads it.
 
 **If there was a plan, move it in this order, and delete the file last:**
 
-1. Before creating the children, send any requirement the spec lacks through
-   [mode 1b](../SKILL.md#1b-when-a-cataloged-spec-changes). The children link to that section.
-2. Create a child for work already done too, or a re-run will open one for it. Judge from the diff,
+1. Create a child for work already done too, or a re-run will open one for it. Judge from the diff,
    not from the plan's checkbox: integrated, close it as completed with the commit; otherwise leave
    it open and name the branch or PR.
-3. Post each comment from a file, like the bodies, and read it back from the tracker. Once the plan
+2. Post each comment from a file, like the bodies, and read it back from the tracker. Once the plan
    is gone, a mangled comment is the only copy.
-4. Add each child's `Plan:` line, now that its comment has a URL.
-5. Show the user what is in the plan and not in the issues, the spec or an operational plan,
-   including technique you chose not to post; if nothing is left over, say that. Then ask whether to
-   delete the file, and delete it only on their yes. Approval to create the issues is not that yes.
-   If git does not track the file, say that the deletion cannot be undone.
+3. Add each child's `Plan:` line, now that its comment has a URL.
+4. Put a notice at the top of the file: the issues replaced it, with a link to the tracking issue, and
+   they win where the two disagree. Correct any line below that still gives orders, such as "work
+   through the checkboxes": whoever reads top to bottom obeys the last instruction they saw. If the
+   user keeps the file or does not answer, this is what stops it from being executed.
+5. Show the user what is in the plan and not in the issues, the spec, an ADR, the architecture doc or
+   an operational plan, including technique you chose not to post; if nothing is left over, say that.
+   Then ask whether to delete the file, and delete it only on their yes. Approval to create the
+   issues is not that yes. If git does not track the file, say that the deletion cannot be undone.
 
 **Backfill the placeholders in the child bodies too, not only in the tracking checklist.** While
 drafting you do not have the numbers yet, so children reference each other by placeholder — `#A`,
