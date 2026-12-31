@@ -61,6 +61,17 @@ Installed this way the skills have no `kdd:` prefix: they are just `scribe`, `di
 Nothing in them depends on being a plugin — the catalog script is found through the skill's own
 directory, wherever the agent installed it.
 
+## Setting it up in a project
+
+The skills are generic. What they cannot see from the repository — which tracker, what a
+milestone means there, the integration branch, who opens the PR, where drafts and ADRs go — lives
+in a configuration document the project writes, pointed at from `AGENTS.md` or `CLAUDE.md`.
+[`skills/dispatch/references/project-config.md`](skills/dispatch/references/project-config.md) has
+the template and the two steps to wire it in.
+
+Nothing has to be filled in up front: when a skill needs an answer the document lacks, it looks at
+the repository, asks, and offers to record the answer there.
+
 ## The parts that carry the weight
 
 - **`scripts/spec_index.py`** — id allocation and the generated index for specs and ADRs, and
