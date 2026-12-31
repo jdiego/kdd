@@ -111,6 +111,19 @@ checking sessions has no automated evaluation.
 > **Running a case costs usage:** about US$ 1.70 per case in the runner's estimate — six agent
 > runs plus a judge. See [`evals/README.md`](evals/README.md) before running it.
 
+## Changing this repository
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+The tests need only Python and git, and run on every PR. The evals cost usage and stay manual.
+
+**The version goes up in a release PR, never in the PR that makes the change.** Two open PRs that
+both raise it edit the same line, and the second always conflicts. A release PR changes only
+`version` in `.claude-plugin/plugin.json`; until it is merged, people who installed the plugin from
+the marketplace stay on the previous version. `tests/test_version.py` enforces this.
+
 ## License
 
 MIT
