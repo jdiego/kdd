@@ -1,7 +1,7 @@
 # `kdd:orchestrate`: executar as issues aprovadas, um PR por vez
 
 **Situação:** aprovada em 2026-12-24, emendada em 2026-12-25 (regras 3, 4, 7, 9, 11, 14, 20, 21, 24,
-25, 27, 28, 29 e 33) e em 2026-12-30 (regras 3 e 21)
+25, 27, 28, 29 e 33), em 2026-12-30 (regras 3 e 21) e em 2026-12-31 (regra 38)
 
 ## Contexto
 
@@ -147,6 +147,11 @@ integração do repositório.
 
 37. Ao parar, a ROOT informa PRs prontos, unidades bloqueadas e o motivo, falhas com o número de
     tentativas, worktrees mantidas e o que o usuário precisa fazer para continuar.
+38. Com todas as unidades integradas, a ROOT pergunta uma vez se o usuário quer arquivar a sessão,
+    onde o ambiente permite. Só ela oferece: a filha termina no relato, que é o sinal dela. Unidade
+    cuja última filha não relatou `DONE`, unidade que falhou ou bloqueada, ou worktree que a regra 20
+    manda manter impedem a oferta, e a ROOT diz qual. Nada é arquivado sem um sim. Os critérios ficam na
+    `dispatch`, em `references/pr-delivery.md`, e valem também para a sessão sem filhas.
 
 ### O que o projeto declara
 
@@ -232,5 +237,6 @@ dispara e se alguma pessoa terá lido o código.
 - PR com check pendente, ou com commit posterior à revisão, não é relatado como pronto.
 - Uma filha com permissão negada termina com relato, sem ficar à espera.
 - Nenhuma worktree com trabalho não integrado é removida.
+- Uma filha nunca oferece arquivamento, e a ROOT só oferece depois que todas as filhas terminaram.
 - Nada publicado indica uso de IA.
 - A skill e a referência não citam agente, tracker, serviço ou gerenciador de pacotes como requisito.

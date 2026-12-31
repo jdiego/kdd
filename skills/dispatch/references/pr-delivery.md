@@ -168,3 +168,24 @@ Then hand off to open it.
 That last step is what makes the catalog trustworthy. A `docs/specs/` full of specs stuck at
 `In delivery` teaches people the status field is decorative — and once they stop believing it,
 the index stops being a filter and becomes a list.
+
+## Offering to archive the session
+
+Where the environment can archive sessions, end the work by asking the user, once, whether to
+archive this one. Ask only when all four hold:
+
+1. **The work landed.** Every PR it opened is merged or closed, and the steps above are done.
+2. **Nothing is pending.** No uncommitted change, unpushed commit or unanswered question.
+3. **No other session started this one.** A child session never asks: it ends with its final report,
+   and that report is its signal to the parent.
+4. **Every session this one started has reported that it finished**, and 1 and 2 hold for it too. An
+   idle session has not reported: it may be waiting for an answer. One that stopped early counts as
+   finished only when another session completed its work.
+
+Read who started whom, and each state, from the environment, not from memory. A child that ran as a
+process without an interface is in no session list: its ended process and its report are enough. If 4
+is all that is missing, or a session cannot be checked, say which one is still open instead of asking.
+
+The question names the child sessions that would be archived along and any git-ignored file that would
+go with a worktree and that the install command would not recreate. Archive only after a yes; after a
+no, do not ask again.
