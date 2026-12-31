@@ -46,6 +46,8 @@ setup made, not to be committed; or none>
 - If the spec does not cover something, comment on the issue with the question, apply
   `kdd:decision-needed`, and stop.
 - No hint of AI use in commits, PR, issues or comments: no footer, trailer or session link.
+- Do not offer to archive this session. The final report is your signal that you finished; the session
+  that started you makes the offer once every unit is integrated.
 
 **Final report**
 

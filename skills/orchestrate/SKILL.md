@@ -137,6 +137,12 @@ of; running the skill again continues from there.
 Report ready PRs, PRs still waiting and for what, blocked units and why, failures with their session
 count, worktrees kept, and what the user has to do next.
 
+When a pass finds every unit integrated, follow "Offering to archive the session" in the `dispatch`
+skill's `references/pr-delivery.md`. Only the root offers. Judge by unit: it has finished when its
+latest child reported `DONE` and its PR is integrated. One that failed or is blocked means no offer.
+Archiving can delete worktrees, so do not offer while "Cleaning up" below says to keep one: say which,
+and why.
+
 ## Resuming
 
 Derive the state from the tracker, the PRs and git on every pass. A PR belongs to the issues it

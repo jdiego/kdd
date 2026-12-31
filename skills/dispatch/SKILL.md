@@ -365,8 +365,8 @@ A PR is where delivery either updates the knowledge or quietly diverges from it.
 **KDD produces the PR body; opening the PR belongs to the project's own workflow.** If a project
 adapter or documented procedure owns branch targeting and push mechanics, hand off to it.
 
-Body structure, the pre-handoff checklist and after-merge verification are in
-**`references/pr-delivery.md`**.
+Body structure, the pre-handoff checklist, after-merge verification and when to offer to archive the
+session are in **`references/pr-delivery.md`**.
 
 ## Non-negotiables
 
