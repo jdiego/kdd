@@ -169,11 +169,12 @@ group the cycle into one child — a child issue is a reviewable unit of work, n
 ````markdown
 **Tracking:** #312 · **Spec:** [SPEC-0042 §3.2](<link to the section>)
 **Depends on:** #313
-**Plan:** [tasks 4–5](<link to task 4>) — stop at the end of task 5; task 6 is #314.
+**Plan:** [technique](<link to the comment on this issue>)
 
 ## What to do
 
 <Imperative, concrete. The files or modules affected. Not the design reasoning.>
+<Where it stops, when another child takes over: "Stop at the model; the service is #314.">
 
 ## Done when
 
@@ -191,8 +192,8 @@ the spec section it belongs to, tag <who decides>, and label `kdd:decision-neede
 in the implementation.
 ````
 
-Omit `Depends on:` when there is none. The key stays in English whatever the tracker's language, like
-the other metadata keys: it is what a later reader searches for.
+Omit `Depends on:` and `Plan:` when there is none. The keys stay in English whatever the tracker's
+language, like the other metadata keys: they are what a later reader searches for.
 
 **A child issue needs a stop rule for ambiguity as well as for scope, and it belongs in the body.**
 The person who discovers that the spec does not settle something is, by construction, not reading
@@ -250,45 +251,47 @@ either land the docs first or link the commit and say the permalink is pinned to
 dead link in a fresh issue teaches the reader that the references are decoration, and that lesson
 sticks to the ones that work too.
 
-Linking into the implementation plan for a task's technique detail — the failing test to write
-first, the RED-GREEN sequence — is fine and usually better than pasting it, which would blow the
-budget. **Do not paste it in when there is no plan to link, either.** Across two arms of runs, not
-one child carried a RED-GREEN sequence — with a plan they linked it, without a plan they omitted it,
-and both were executable. How the implementer works is project practice, not issue content; what
-the child owes them is what to do, what "done" means, and the command that proves it.
+**A task's technique goes in one comment on the child, linked from `Plan:`.** The failing test to
+write first, the RED-GREEN sequence: pasted into the body it would blow the budget, and without the
+link it goes unread, because whoever opens the issue may see only the body. **With no plan to take it
+from, write no comment.** Across two arms of runs, not one child carried a RED-GREEN sequence in its
+body — with a plan file they linked it, without one they omitted it, and both were executable. How
+the implementer works is project practice, not issue body content; what the body owes them is what to
+do, what "done" means, and the command that proves it.
 
-**Name the range and the stop point, not just the entry.** An anchor like `#task-4` says where to
-start and nothing about where to stop, while the tools that execute plans default to the *whole
-plan*: an executor whose unit of work is the plan document runs every task in it, without pausing,
-unless something tells it where to stop. A child whose plan reference is a bare anchor therefore hands its executor a document
-whose natural unit of work is the entire effort, and it will run straight through the boundary the
-tracking issue exists to draw: touching everything, closing nothing.
+**The comment carries only this child's tasks.** The tools that execute plans run everything in the
+document they are handed, without pausing. Handed the tasks of the whole effort, an executor runs
+straight through the boundary the tracking issue exists to draw: touching everything, closing
+nothing. Technique that several children share goes in one comment on the tracking issue, and each
+child that needs it links that one too.
 
-```markdown
-**Plan:** [tasks 4–5](<link to task 4>) — stop at the end of task 5; task 6 is #1512.
-```
+**Rewrite it for the tracker before posting.** The plan was written for someone holding the whole
+file, and the comment has other readers:
 
-Two references, two jobs: the spec section says what correct means, the plan range says how far
-this issue reaches. Write the stop as a sentence, not as an anchor — an anchor cannot say "and no
-further".
+- "Task 4" becomes the number of the issue it turned into. The file that explained it is going away.
+- Instructions to agents and names of skills come out. In a comment they are AI attribution.
+- If more people can read the tracker than the code, private code and internal hosts stay out. When
+  you cannot tell who reads it, ask.
 
-**But the link may not be load-bearing.** Test it: could someone execute this child correctly
-without opening the plan? If the answer is no — "the table with each type's shape is in the plan",
-"the field list is in task 7" — then what you linked is not technique. It is *requirement*, and
+**Name the stop point in the body, not just the start.** A child that says where to begin and not
+where to end lets its executor run into the next one. Two references, two jobs: the spec section says
+what correct means, the stop says how far this issue reaches. Write it as a sentence that names the
+child that takes over: "Stop at the model; the service is #314."
+
+**But the comment may not be load-bearing.** Test it: could someone execute this child correctly
+without opening it? If the answer is no — "the table with each type's shape is in the comment", "the
+field list is in the comment" — then what you put there is not technique. It is *requirement*, and
 requirement is durable knowledge: move it into the spec and link the spec section instead.
 
 This is the difference between an issue that references detail and an issue that outsources it.
-The second one is not standalone no matter how well it is written, and it makes a scaffolding
-document permanently load-bearing.
+The second one is not standalone no matter how well it is written.
 
-State the precedence too, because the plan will not be maintained after the graph exists:
+Open the comment with the precedence, because nobody maintains it once the work starts:
 
-> **The child issue is canonical for scope and acceptance; the plan is reference for technique.
-> If they disagree, the child wins.**
+> **The issue body is canonical for scope and acceptance; this comment is reference for technique.
+> If they disagree, the body wins.**
 
-Without that line, someone reads a task the issue has since outgrown and builds the wrong thing.
-With it, the plan is free to go stale without misleading anyone — which is what makes referencing
-it safe in the first place.
+Without that line, someone follows a step the issue has since outgrown and builds the wrong thing.
 
 What never goes in a child issue: rationale, alternatives considered, tradeoffs, background. All
 of it lives in the spec, and a copy is a future contradiction.
@@ -298,8 +301,14 @@ of it lives in the spec, and a copy is a future contradiction.
 Two-stage, because issues are outward-facing and awkward to unwind.
 
 **Stage 1 — propose the tracking issue in chat.** Full body, plus the proposed child list as
-titles only and any impediment to be filed as an issue. This is where the delivery boundary gets
-agreed. Wait for approval.
+titles only and any impediment to be filed as an issue. If there is a plan file, say that it will be
+split into the issues and then deleted. This is where the delivery boundary gets agreed. Wait for
+approval.
+
+**If the plan holds a requirement the spec lacks, send it through
+[mode 1b](../SKILL.md#1b-when-a-cataloged-spec-changes) before proposing.** A conflict found there can
+stop the delivery or move its boundary, and after creation the graph is already public. The children
+link to the amended section.
 
 If reconciliation left a decision open and this delivery is proceeding anyway, the proposal is the
 one moment all three marks are visible together — so show them: the decision issue already exists
@@ -319,12 +328,30 @@ domain label, the user as assignee, and its body:
 Pass the body from a file, never as inline text: shell quoting mangles Markdown, and a mangled
 issue body is a silent failure you will not notice until someone reads it.
 
+**If there was a plan, move it in this order, and delete the file last:**
+
+1. Create a child for work already done too, or a re-run will open one for it. Judge from the diff,
+   not from the plan's checkbox: integrated, close it as completed with the commit; otherwise leave
+   it open and name the branch or PR.
+2. Post each comment from a file, like the bodies, and read it back from the tracker. Once the plan
+   is gone, a mangled comment is the only copy.
+3. Add each child's `Plan:` line, now that its comment has a URL.
+4. Put a notice at the top of the file: the issues replaced it, with a link to the tracking issue, and
+   they win where the two disagree. Correct any line below that still gives orders, such as "work
+   through the checkboxes": whoever reads top to bottom obeys the last instruction they saw. If the
+   user keeps the file or does not answer, this is what stops it from being executed.
+5. Show the user what is in the plan and not in the issues, the spec, an ADR, the architecture doc or
+   an operational plan, including technique you chose not to post; if nothing is left over, say that.
+   Then ask whether to delete the file, and delete it only on their yes. Approval to create the
+   issues is not that yes. If git does not track the file, say that the deletion cannot be undone.
+
 **Backfill the placeholders in the child bodies too, not only in the tracking checklist.** While
 drafting you do not have the numbers yet, so children reference each other by placeholder — `#A`,
 `#N2`, "the route task". After creation it is obvious to fix the tracking checklist, because you
 are already editing it. The child bodies are the ones that get forgotten, and a dependency reading
 _"must close before #E opens the route"_ or `Depends on: #N2` names nothing. Sweep them: list the
-open `kdd:delivery` issues and select the ones whose body still matches `#[A-Z]\b|#N[0-9]`.
+open `kdd:delivery` issues and select the ones whose body still matches `#[A-Z]\b|#N[0-9]`. Sweep
+the plan comments too, also for the plan's own numbering ("task 4").
 
 Any issue that matches still carries a placeholder. A dependency nobody can resolve is worse than
 no dependency stated: it looks like the ordering was thought through.
@@ -367,6 +394,8 @@ Close a child only when the work itself stopped being needed.
 | Child exists, unchanged | Leave it alone |
 | Child exists, no `Depends on:` line, but the checklist gives it a dependency | Add the line; mechanical |
 | Child exists, scope changed | Edit the body. Note what changed in a comment |
+| Child has a `Plan:` comment, and there is new technique | Edit that comment. Never post a second one |
+| Child's `Plan:` links to a plan file | Move its part to a comment and relink, before the file is deleted; mechanical |
 | New child needed | Create it, add it to the tracking checklist |
 | Child no longer needed | Close with a comment saying why. Do not delete |
 | Boundary changed | Edit the tracking body |

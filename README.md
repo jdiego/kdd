@@ -89,14 +89,24 @@ The skills were developed against 17 cases whose ground truth comes from the tex
 the code, not from the behavior expected of the agent. Cases where the correct answer is *proceed*
 exist deliberately: without them, a skill that always stops scores perfectly.
 
-**What this repository can rerun today is one of them.** The cases are being ported to
-`claude plugin eval`, and so far only `catalog-conflict` is in [`evals/`](evals/): it scores 1.00
-with the plugin and 0.67 without, three runs each. The other 16 were measured with a hand-built
-harness during development; those results are not in this repository and cannot be rerun from it
-yet.
+**What this repository can rerun today is one of them, plus two newer cases.** The 17 are being
+ported to `claude plugin eval`, and so far only `catalog-conflict` has been. Average scores while
+0.5.0 was being developed, three runs each way:
 
-`orchestrate` has one case, `orchestrate-plan`, which covers only the plan it proposes and has no
-measured score yet. Launching and checking sessions has no automated evaluation.
+| Case | With the plugin | Without |
+|---|---|---|
+| `catalog-conflict` | 0.97 | 0.83 |
+| `orchestrate-plan` | 1.00 | 0.80 |
+| `half-done-plan` | 1.00 | 0.27 |
+
+`half-done-plan` is a regression test, not evidence that its rules help: it was written together with
+the rules it checks.
+
+The other 16 were measured with a hand-built harness during development; those results are not in
+this repository and cannot be rerun from it yet.
+
+`orchestrate-plan` covers only the plan that `orchestrate` proposes. Launching and
+checking sessions has no automated evaluation.
 
 > **Running a case costs usage:** about US$ 1.70 per case in the runner's estimate — six agent
 > runs plus a judge. See [`evals/README.md`](evals/README.md) before running it.

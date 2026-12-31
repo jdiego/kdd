@@ -321,42 +321,15 @@ The test for where something belongs is **lifespan**, not format: who needs this
 merges? Nobody → leave it in the issue. The next reader of the code → spec, architecture doc or
 ADR. The person on call → `docs/plans/` or a runbook.
 
-An implementation plan carries two different things, and only one of them is superseded:
+**An implementation plan lives in the issues, not in a file.** Each task someone can verify on its
+own becomes a child issue (sub-issue), and its body says what to build, what it depends on and where
+it stops. Technique — the failing test to write first, the sequence inside one task — goes to one
+comment on the child it serves, linked from its `Plan:` line. The file is deleted once every part has
+a home and the user agrees, because a second copy is how two lists of the same work drift. Until
+then, a notice at its top says that the issues replaced it.
 
-- Its **coordination** content — what to build, in what order, what is done, who is on it — is
-  replaced by the issue graph. A second copy in a file is how two lists of the same work drift.
-- Its **technique** content — the failing test to write first, the RED-GREEN sequence inside one
-  task — is not coordination and does not go stale when an issue closes. A child issue may link
-  into the plan for that detail instead of pasting it and blowing its budget.
-
-So: do not park a spent plan in `docs/plans/` "for history" — git already has the history, and
-diluting that directory with executed task lists costs it the one property it needs, which is
-being trustworthy at 2am. But the plan staying where it is, referenced for technique, is fine.
-
-**When a child issue and the plan disagree, the child wins.** The child is canonical for scope and
-acceptance; the plan is reference material. Saying so is what lets the plan go stale without
-misleading anyone — otherwise someone reads the older task and builds what the issue no longer
-asks for.
-
-**Freezing a plan is an edit, and it invalidates text around it.** Adding the notice at the top is
-the easy half. Re-read the whole document afterwards — not the diff, the document — because two
-things go stale silently:
-
-- **Execution instructions further down.** A header telling the reader to work through the
-  checkboxes now contradicts a freeze notice three lines above it. Whoever reads top to bottom
-  obeys the last instruction they saw, and an agent reads top to bottom. Keep the steps if they are
-  technique; correct what they claim to be.
-- **References to content you moved out.** "The table below says which to use" points at nothing
-  once the table went to the spec. Leaving a link behind does not fix it — the sentence introducing
-  it still promises a table.
-
-```bash
-grep -nEi 'checkbox|tracking|this table|the table (above|below)|see below' <plan>
-```
-
-That finds most of them; the rest needs eyes. Both failures are cheap on the day and expensive
-after, because a stale execution instruction stays authoritative for as long as anyone opens the
-file.
+**When a child's body and that comment disagree, the body wins.** The body is canonical for scope
+and acceptance; the comment is reference for technique.
 
 Architecture docs and ADRs are updated **when behavior lands, not when it is designed** — a doc
 describing intent is a doc that lies the moment implementation diverges, and it does so silently.
