@@ -69,7 +69,8 @@ Then resolve the issue tracker in this order, stopping at the first answer:
 **When you discover it by asking or by inference, offer to record it in the repo's agent
 instructions** — `AGENTS.md` when the repo has one, since most agents read it; otherwise the file
 its agents already read. Written where only one agent looks, the next agent discovers it again.
-Discovery should cost something once, not on every invocation.
+Discovery should cost something once, not on every invocation. A project with no configuration
+document yet starts from the template in **`references/project-config.md`**.
 
 Also note the tracker's existing conventions before writing anything — its title prefixes, its
 label vocabulary, and the language its issues are written in. KDD adds a thin layer; it does not
